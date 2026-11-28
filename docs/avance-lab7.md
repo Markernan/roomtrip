@@ -105,7 +105,7 @@ deberá actualizarse periódicamente"*.
 | 7 | Ubicación del taxista con la pantalla apagada | Hecho, sin probar en dispositivo | `taxista/UbicacionTaxistaService` (servicio en primer plano de tipo `location`, con notificación fija). Lo arranca `MapaTaxista` desde la pantalla visible y se detiene solo cuando el servicio deja de estar en curso. Permisos `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_LOCATION` |
 | 8 | Notificaciones entre dispositivos (FCM): cobro, taxi asignado, alerta de checkout | No iniciado | Hoy son notificaciones locales |
 | 9 | Desplegar el servicio de taxistas en la nube | Hecho | Gateway en Cloud Run (`TAXI_API_URL` por defecto) |
-| 10 | Documentos finales: esquema de BD, arquitectura, OPEX, manuales | Parcial | Actualizar con lo de Lab 7 |
+| 10 | Documentos finales: esquema de BD, arquitectura, OPEX, manuales | Casi hecho (28/11) | Actualizados [`requerimientos.md`](requerimientos.md) (41 de 45 hechos, con evidencia), [`arquitectura.md`](arquitectura.md) (modelo de datos y decisiones del Lab 7), [`opex.md`](opex.md) (dos escenarios) y [`declaracion-ia.md`](declaracion-ia.md). Falta llenar *Responsable* en la declaración y confirmar los precios del OPEX |
 | 11 | Error de lint que rompe el CI | Hecho | `campo_tipo_documento.xml` usa `app:tint`; `lintDebug` pasa sin errores |
 | 12 | Ramas del repositorio | Pendiente | `main` está desactualizada y no comparte historia con `firebase-crud`; acordar cuál queda como rama principal |
 

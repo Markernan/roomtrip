@@ -35,9 +35,16 @@ información de taxistas pasa por la API REST.
 |---|---|---|
 | Authentication | Login único para los 4 roles | El rol se resuelve leyendo el documento del usuario después de autenticar |
 | Firestore | Dominio del negocio | Consultas por campos, reglas de seguridad granulares por rol |
-| Realtime Database | Ubicación del taxista y chat | Escrituras de alta frecuencia y latencia baja; Firestore encarece este patrón |
-| Storage / Cloudinary | Imágenes | Fotos de hotel, servicios, usuarios y vehículos |
-| Cloud Messaging | Notificaciones | Aviso de cobro al cliente, alerta de checkout al hotel |
+| Storage | Imágenes | Fotos del hotel (mínimo 4) y foto de perfil. Las fotos de los taxistas las guarda la web de taxistas en Cloudinary |
+| Cloud Messaging | Notificaciones | Aviso de cobro al cliente y alerta de checkout al hotel con la app cerrada. **Pendiente**: hoy son notificaciones locales |
+
+Fuera de Firebase, la app usa **Google Maps Platform** (Maps SDK for Android) para los mapas, el
+`Geocoder` de Android para pasar direcciones a coordenadas y el **Fused Location Provider** de Google
+Play Services para la ubicación del taxista.
+
+> **Cambio respecto al diseño inicial:** se descartó Realtime Database. La ubicación del taxista
+> (cada 10 s por servicio activo) y el chat entran holgadamente en Cloud Firestore, que ya tiene las
+> reglas por rol, y así hay una sola base de datos que asegurar y mantener (ver [`opex.md`](opex.md)).
 
 ## 3. Modelo de datos (Firestore)
 
@@ -47,15 +54,15 @@ información de taxistas pasa por la API REST.
 
 | Colección | Contenido |
 |---|---|
-| `usuarios` | Datos comunes + `rol` + `estado` (`ACTIVO` / `INACTIVO`); `estadoAprobacion` (taxista); `hotelId` (admin de hotel) |
+| `usuarios` | Datos comunes + `rol` + `estado` (`ACTIVO` / `INACTIVO`); `fotoUrl` (Storage); `estadoAprobacion` (taxista); `hotelId` (admin de hotel) |
 | `invitaciones` | Id = correo en minúsculas. Hotel asignado al futuro administrador; la crea el Superadmin |
-| `hoteles` | Ubicación, imagen, lugares históricos cercanos, monto mínimo para taxi, `estado`, `calificacion`, `numValoraciones` |
+| `hoteles` | `ubicacion` (dirección), `fotos` (URLs de Storage, mínimo 4), `imagen` (foto incluida en la app, de respaldo), `lugaresCercanos`, `montoMinimoTaxi`, `estado`, `calificacion`, `numValoraciones` |
 | `hoteles/{id}/habitaciones` | Tipo, capacidad, tamaño en m², precio por noche |
 | `hoteles/{id}/servicios` | Nombre, descripción, precio (0 = gratuito) |
 | `reservas` | Cliente, hotel y habitación (copiados), fechas `yyyy-MM-dd`, monto, `estado` (`EstadoReserva`), checkout (`EstadoCheckout`, valoración) y cobro (incluido el adicional por daños). Subcolección `mensajes` = chat |
 | `ocupaciones` | Candados por noche (`hab_<habitación>_<noche>`, `cli_<cliente>_<noche>`) que garantizan la no superposición |
 | `valoraciones` | Valoraciones **del hotel**, hechas en el checkout (id = id de la reserva) |
-| `serviciosTaxi` | `estado` (`EstadoServicioTaxi`), hotel, cliente, taxista, aeropuerto. El id del documento es el contenido del QR (RN-011) |
+| `serviciosTaxi` | `estado` (`EstadoServicioTaxi`), hotel, cliente, taxista (`taxistaId` y `taxistaApiId` de la API), aeropuerto, `ubicacionTaxista` (GeoPoint) y `fechaUbicacion`. El id del documento es el contenido del QR (RN-011) |
 | `logs` | Eventos relevantes del sistema, consultables por el Superadmin |
 
 La calificación del **taxista** no se guarda aquí: la app la envía a la API
@@ -64,12 +71,14 @@ La calificación del **taxista** no se guarda aquí: la app la envía a la API
 Los estados se guardan por el **nombre** del `enum` (`"EN_CAMINO"`, no `"En camino"`), el mismo
 que usa la API de taxistas. Ver la sección 8.
 
-### Realtime Database
+### Firebase Storage
 
 ```
-ubicaciones/{servicioTaxiId}  → { lat, lng, actualizadoEn }
-chats/{reservaId}/mensajes/   → { emisor, texto, enviadoEn }
+hoteles/{hotelId}/{archivo}.jpg   → fotos del hotel (escribe su administrador o el Superadmin)
+perfiles/{uid}.jpg                → foto de perfil (escribe el propio usuario)
 ```
+
+Reglas en [`storage.rules`](../storage.rules).
 
 ## 4. Reglas de negocio que la arquitectura debe garantizar
 
@@ -129,21 +138,22 @@ A2 y A3), pendiente de confirmar con el coordinador del curso.
 ### Pendientes
 
 - [x] **Storage de imágenes de la app (decidido en el Lab 7): Firebase Storage.** El proyecto ya está en plan Blaze, comparte autenticación y reglas con el resto y tiene cuota gratuita (bucket regional en `us-east1`). Rutas: `hoteles/{hotelId}/…` (escribe el administrador de ese hotel o el Superadmin) y `perfiles/{uid}.jpg` (escribe el propio usuario); reglas en `storage.rules`. La web de taxistas sigue usando Cloudinary para sus fotos.
-      de taxistas ya usa Cloudinary.
-- [ ] **Ubicación y estado del servicio de taxi.** El ERS (RF-API-003 y RF-API-004) pide que la API
-      los exponga, pero la API actual no tiene esos endpoints y el diseño de la app usa Realtime
-      Database. Hay que elegir uno y alinear el ERS.
+- [x] **Ubicación y estado del servicio de taxi (decidido en el Lab 7): Cloud Firestore.** Se guardan en
+      `serviciosTaxi/{id}` (`estado`, `ubicacionTaxista`, `fechaUbicacion`) y el cliente los escucha en
+      tiempo real. La API de taxistas no expone la ubicación: el ERS (RF-API-003 y RF-API-004) debe
+      alinearse con esta decisión.
 - [x] **Login del taxista en la app móvil (decidido en el Lab 6).** El taxista inicia sesión con
       **Firebase Authentication** (FirebaseUI, correo o Google), igual que el resto de roles, y su
       rol y habilitación se leen de `usuarios/{uid}` (`estadoAprobacion`: `PENDIENTE`, `APROBADO`,
       `RECHAZADO`, los mismos valores de la API). Mientras no exista la integración (Lab 7), el
-      Superadmin aprueba cambiando ese campo. **Pendiente para el Lab 7:** vincular el uid con el
-      id del taxista en `taxi-service` (campo `idTaxistaApi`) y tomar la aprobación de la API.
+      Superadmin aprueba cambiando ese campo. **Hecho en el Lab 7:** el login consulta la API por correo
+      y solo deja entrar a un taxista aprobado en el portal; su id en la API se guarda en cada servicio
+      (`taxistaApiId`). **Pendiente:** que el portal escriba la aprobación en Firestore, para no aprobar dos veces.
 - [x] **Generación y validación del código QR (Lab 7).** El contenido del QR es el id del documento
       `serviciosTaxi`. El cliente lo genera con ZXing y el taxista lo lee con la cámara
       (`EscaneoActivity`, `zxing-android-embedded`) y lo valida contra Firestore
       (`ServicioTaxiRepository.finalizarConQr`). En compilaciones de depuración, una pulsación larga
-      del botón simula la lectura (emulador sin cámara). Pendiente: probarlo en un dispositivo real (RN-011).
+      del botón simula la lectura (emulador sin cámara). Probado en el emulador el 17/11/2026; falta leer un QR con un teléfono real (RN-011).
 - [ ] **Dónde vive el código de `taxi-service`:** integrarlo a la carpeta `taxi-service/` o dejarlo
       en la rama `web-taxis`.
 - [ ] **Estados de checkout y de habitación:** el ERS no los define. Hoy son los `enum` `EstadoCheckout`
@@ -164,9 +174,9 @@ Lo que existe hoy en el código, frente al diseño de arriba:
 | Listas | `RecyclerView` con su adapter en los cuatro roles |
 | Vistas | ViewBinding en casi todo el admin de hotel, en el flujo del taxista, en Registrar hotel y en el checkout y taxi del cliente; el resto de cliente y superadmin sigue con `findViewById` y se migra de forma progresiva |
 | Estados | `enum` (`EstadoServicioTaxi`, `EstadoReserva`, `EstadoCuenta`, `EstadoCheckout`, `EstadoHabitacion`, `EstadoAprobacion`) en `data/model/`, con pruebas unitarias, guardados por su nombre en Firestore |
-| QR | El cliente genera con ZXing el QR con el id del documento de `serviciosTaxi`. El taxista lo lee con la cámara y lo valida contra Firestore en una transacción (Lab 7); falta probarlo en dispositivo |
+| QR | El cliente genera con ZXing el QR con el id del documento de `serviciosTaxi`. El taxista lo lee con la cámara y lo valida contra Firestore en una transacción (Lab 7). Probado en el emulador con la lectura simulada |
 | API de taxistas (Lab 7) | `data/api/`: Retrofit con `TaxiRepository` como única puerta de la app hacia `taxi-service` (RNF-09). El cliente lee vehículo, placa y valoración del taxista y lo califica (`POST /api/calificaciones`); el taxista inicia sesión según la API y sincroniza su disponibilidad. Si la API no responde (`ApiException.NO_DISPONIBLE`) la app muestra un aviso y las reservas y el mapa siguen funcionando (RNF-06) |
-| Mapas y ubicación (Lab 7) | Google Maps SDK y Fused Location Provider. El taxista guarda su posición cada 10 s en `serviciosTaxi/{id}.ubicacionTaxista`; el cliente la escucha con un listener de Firestore y mueve el marcador. La clave de Maps va en `local.properties` (`MAPS_API_KEY`), fuera del repositorio |
-| Imágenes | Los hoteles guardan una clave (`imagen`) de una foto incluida en la app (`ImagenesHotel`). Subir fotos propias depende de la decisión de Storage |
-| Notificaciones | Taxista: pedidos nuevos (listener). Cliente: aviso de cobro cuando el hotel procesa el checkout, mientras la app está abierta (listener en `AvisosCobro`). Con la app cerrada hace falta Cloud Messaging |
+| Mapas y ubicación (Lab 7) | Google Maps SDK y Fused Location Provider. En *Buscando pasajeros* el taxista ve su posición y el hotel de cada pedido (`MapaPedidos`). Durante el servicio guarda su posición cada 10 s en `serviciosTaxi/{id}.ubicacionTaxista`, también con la pantalla apagada (`UbicacionTaxistaService`, servicio en primer plano de tipo `location`); el cliente la escucha con un listener de Firestore y mueve el marcador. En el detalle del hotel, el cliente ve un mapa con el hotel y los lugares históricos cercanos (`UbicacionHotel`). La clave de Maps va en `local.properties` (`MAPS_API_KEY`), fuera del repositorio |
+| Imágenes | Firebase Storage (Lab 7): el administrador sube las fotos del hotel desde *Configuración del hotel* (`FotosRepository`, mínimo 4) y cada usuario su foto de perfil. El cliente ve la primera foto del hotel; si no hay, se usa la imagen incluida en la app (`ImagenesHotel`) |
+| Notificaciones | Taxista: pedidos nuevos (listener) y la notificación fija "Servicio de taxi en curso" del servicio de ubicación. Cliente: aviso de cobro cuando el hotel procesa el checkout, mientras la app está abierta (listener en `AvisosCobro`). Con la app cerrada hace falta Cloud Messaging (pendiente) |
 | Calidad | Pruebas unitarias, `lintDebug` y compilación en cada PR (GitHub Actions) |
