@@ -139,10 +139,15 @@
                         android:paddingHorizontal="12dp"
                         android:textSize="14sp" />
 
+                    <!-- RF-AH-01: toca el mapa para marcar el hotel -->
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardMapaUbicacion"
                         android:layout_width="60dp"
                         android:layout_height="48dp"
                         android:layout_marginStart="10dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/config_hotel_mapa_titulo"
                         app:cardCornerRadius="10dp"
                         app:cardElevation="0dp">
                         <FrameLayout

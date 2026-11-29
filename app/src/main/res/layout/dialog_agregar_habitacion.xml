@@ -15,13 +15,31 @@
         android:importantForAutofill="no"
         android:inputType="textCapSentences" />
 
-    <EditText
-        android:id="@+id/etCapacidadHabitacion"
+    <!-- RF-AH-03: capacidad separada en adultos y niños -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/inventario_hint_capacidad"
-        android:importantForAutofill="no"
-        android:inputType="textCapSentences" />
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/etAdultosHabitacion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:hint="@string/inventario_hint_adultos"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/etNinosHabitacion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/inventario_hint_ninos"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+    </LinearLayout>
 
     <EditText
         android:id="@+id/etAreaHabitacion"

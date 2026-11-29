@@ -37,6 +37,14 @@ public class FotosRepository {
         subir(context, origen, ruta, exito, fallo);
     }
 
+    /** Sube una foto de un servicio del hotel (RF-AH-04). Va en la carpeta del hotel, con sus mismas reglas. */
+    public void subirFotoServicio(@NonNull Context context, @NonNull String hotelId, @NonNull Uri origen,
+                                  @NonNull Callbacks.Exito<String> exito, @NonNull Callbacks.Fallo fallo) {
+        String ruta = "hoteles/" + hotelId + "/servicio_" + System.currentTimeMillis() + "_"
+                + Integer.toHexString(origen.hashCode()) + ".jpg";
+        subir(context, origen, ruta, exito, fallo);
+    }
+
     /** Sube la foto de perfil del usuario (una sola, se reemplaza) y devuelve su URL de descarga. */
     public void subirFotoPerfil(@NonNull Context context, @NonNull String uid, @NonNull Uri origen,
                                 @NonNull Callbacks.Exito<String> exito, @NonNull Callbacks.Fallo fallo) {

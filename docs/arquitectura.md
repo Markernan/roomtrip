@@ -35,7 +35,7 @@ información de taxistas pasa por la API REST.
 |---|---|---|
 | Authentication | Login único para los 4 roles | El rol se resuelve leyendo el documento del usuario después de autenticar |
 | Firestore | Dominio del negocio | Consultas por campos, reglas de seguridad granulares por rol |
-| Storage | Imágenes | Fotos del hotel (mínimo 4) y foto de perfil. Las fotos de los taxistas las guarda la web de taxistas en Cloudinary |
+| Storage | Imágenes | Fotos del hotel (mínimo 4), imágenes de los servicios y foto de perfil. Las fotos de los taxistas las guarda la web de taxistas en Cloudinary |
 | Cloud Messaging | Notificaciones | Aviso de cobro al cliente y alerta de checkout al hotel con la app cerrada. **Pendiente**: hoy son notificaciones locales |
 
 Fuera de Firebase, la app usa **Google Maps Platform** (Maps SDK for Android) para los mapas, el
@@ -56,9 +56,9 @@ Play Services para la ubicación del taxista.
 |---|---|
 | `usuarios` | Datos comunes + `rol` + `estado` (`ACTIVO` / `INACTIVO`); `fotoUrl` (Storage); `estadoAprobacion` (taxista); `hotelId` (admin de hotel) |
 | `invitaciones` | Id = correo en minúsculas. Hotel asignado al futuro administrador; la crea el Superadmin |
-| `hoteles` | `ubicacion` (dirección), `fotos` (URLs de Storage, mínimo 4), `imagen` (foto incluida en la app, de respaldo), `lugaresCercanos`, `montoMinimoTaxi`, `estado`, `calificacion`, `numValoraciones` |
-| `hoteles/{id}/habitaciones` | Tipo, capacidad, tamaño en m², precio por noche |
-| `hoteles/{id}/servicios` | Nombre, descripción, precio (0 = gratuito) |
+| `hoteles` | `ubicacion` (dirección), `latitud` y `longitud` (punto marcado en el mapa, opcional), `fotos` (URLs de Storage, mínimo 4), `imagen` (foto incluida en la app, de respaldo), `lugaresCercanos`, `montoMinimoTaxi`, `estado`, `calificacion`, `numValoraciones` |
+| `hoteles/{id}/habitaciones` | Tipo, `adultos`, `ninos` (y el texto `capacidad`), tamaño en m², precio por noche |
+| `hoteles/{id}/servicios` | Nombre, descripción, `tieneCosto`, precio y `fotos` (URLs de Storage, hasta 5) |
 | `reservas` | Cliente, hotel y habitación (copiados), fechas `yyyy-MM-dd`, monto, `estado` (`EstadoReserva`), checkout (`EstadoCheckout`, valoración) y cobro (incluido el adicional por daños). Subcolección `mensajes` = chat |
 | `ocupaciones` | Candados por noche (`hab_<habitación>_<noche>`, `cli_<cliente>_<noche>`) que garantizan la no superposición |
 | `valoraciones` | Valoraciones **del hotel**, hechas en el checkout (id = id de la reserva) |

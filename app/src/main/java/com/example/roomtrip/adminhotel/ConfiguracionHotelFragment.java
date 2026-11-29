@@ -32,6 +32,7 @@ import com.example.roomtrip.data.model.RolUsuario;
 import com.example.roomtrip.databinding.FragmentConfiguracionHotelBinding;
 import com.example.roomtrip.utils.ErroresFirebase;
 import com.example.roomtrip.utils.RegistroEventos;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -53,6 +54,12 @@ public class ConfiguracionHotelFragment extends Fragment {
     private FragmentConfiguracionHotelBinding binding;
     private final HotelRepository repositorio = new HotelRepository();
     private final List<String> lugares = new ArrayList<>();
+    // RF-AH-01: punto marcado en el mapa y la dirección que le corresponde. Si el admin cambia el texto a mano,
+    // el punto ya no vale y se borra al guardar (el cliente vuelve a ubicar el hotel por la dirección).
+    @Nullable
+    private LatLng puntoHotel;
+    @Nullable
+    private String direccionDelPunto;
     private List<Habitacion> habitaciones = new ArrayList<>();
     private String hotelId;
 
@@ -89,6 +96,18 @@ public class ConfiguracionHotelFragment extends Fragment {
 
         // Botón Guardar
         binding.btnGuardar.setOnClickListener(v -> guardar());
+        binding.cardMapaUbicacion.setOnClickListener(v -> SelectorUbicacionHotel.mostrar(requireActivity(), puntoHotel,
+                binding.etUbicacionHotel.getText().toString(), (punto, direccion) -> {
+                    if (binding == null) return;
+                    puntoHotel = punto;
+                    if (direccion != null) {
+                        binding.etUbicacionHotel.setText(direccion);
+                        binding.etUbicacionHotel.setError(null);
+                    } else {
+                        Toast.makeText(requireContext(), R.string.config_hotel_mapa_sin_direccion, Toast.LENGTH_LONG).show();
+                    }
+                    direccionDelPunto = binding.etUbicacionHotel.getText().toString().trim();
+                }));
 
         cargarHotel();
         cargarHabitaciones();
@@ -99,6 +118,10 @@ public class ConfiguracionHotelFragment extends Fragment {
         repositorio.obtener(hotelId, hotel -> {
             if (binding == null || hotel == null) return;
             binding.etUbicacionHotel.setText(hotel.getUbicacion());
+            if (hotel.getLatitud() != null && hotel.getLongitud() != null) {
+                puntoHotel = new LatLng(hotel.getLatitud(), hotel.getLongitud());
+                direccionDelPunto = hotel.getUbicacion();
+            }
             binding.etMontoMinimoTaxi.setText(String.format(Locale.US, "%.2f", hotel.getMontoMinimoTaxi()));
             lugares.clear();
             if (hotel.getLugaresCercanos() != null) lugares.addAll(hotel.getLugaresCercanos());
@@ -249,6 +272,9 @@ public class ConfiguracionHotelFragment extends Fragment {
         Map<String, Object> cambios = new HashMap<>();
         cambios.put("fotos", new ArrayList<>(fotos));
         cambios.put("ubicacion", ubicacion);
+        boolean puntoVigente = puntoHotel != null && ubicacion.equals(direccionDelPunto);
+        cambios.put("latitud", puntoVigente ? puntoHotel.latitude : null);
+        cambios.put("longitud", puntoVigente ? puntoHotel.longitude : null);
         cambios.put("lugaresCercanos", new ArrayList<>(lugares));
         cambios.put("montoMinimoTaxi", montoMinimo);
 

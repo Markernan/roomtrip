@@ -35,7 +35,8 @@ public class ServicioAdapter extends RecyclerView.Adapter<ServicioAdapter.ViewHo
 
         b.tvServiceName.setText(item.getNombre());
         b.tvCategory.setText(item.getCategoria());
-        b.tvPrice.setText(context.getString(R.string.adapter_monto_decimales, item.getPrecio()));
+        b.tvPrice.setText(item.cobra() ? context.getString(R.string.adapter_monto_decimales, item.getPrecio())
+                : context.getString(R.string.servicio_sin_costo));
 
         if (item.isDisponible()) {
             b.tvStatus.setText(R.string.servicio_estado_disponible);

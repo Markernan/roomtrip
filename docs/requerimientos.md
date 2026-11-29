@@ -1,7 +1,7 @@
 # Lista de requerimientos — RoomTrip
 
 > Lista creada para el Entregable 2 (01/09/2026). **Estados actualizados al 28/11/2026** para la presentación
-> final: **41 Hecho** y **4 Parcial** de 45. La columna *Evidencia* indica dónde está implementado cada uno.
+> final: **43 Hecho** y **2 Parcial** de 45. La columna *Evidencia* indica dónde está implementado cada uno.
 
 ## Requerimientos funcionales
 
@@ -19,10 +19,10 @@
 
 | ID | Requerimiento | Estado | Evidencia |
 |---|---|---|---|
-| RF-AH-01 | Registrar la ubicación del hotel y los lugares históricos cercanos | Hecho | `ConfiguracionHotelFragment` (dirección y lugares como texto); el cliente los ve en un mapa (`cliente/UbicacionHotel`) |
+| RF-AH-01 | Registrar la ubicación del hotel y los lugares históricos cercanos | Hecho | `ConfiguracionHotelFragment`: dirección, lugares y punto marcado en el mapa (`SelectorUbicacionHotel`); el cliente los ve en un mapa (`cliente/UbicacionHotel`) |
 | RF-AH-02 | Subir fotos del hotel (mínimo 4) | Hecho | Firebase Storage: `ConfiguracionHotelFragment`, `FotosRepository`; no guarda con menos de 4 (`Hotel.FOTOS_MINIMAS`) |
-| RF-AH-03 | Registrar habitaciones: tipo, capacidad (adultos y niños), tamaño en m² | Parcial | `InventarioFragment`, `Habitacion` (tipo, `areaM2`, precio). La capacidad es un solo texto: falta separar adultos y niños |
-| RF-AH-04 | Registrar servicios: nombre, descripción, precio, imágenes y si tienen costo | Parcial | `InventarioFragment`, `Servicio` (nombre, descripción, precio). Faltan las imágenes y el indicador de si tiene costo |
+| RF-AH-03 | Registrar habitaciones: tipo, capacidad (adultos y niños), tamaño en m² | Hecho | `DialogosInventario.agregarHabitacion`, `Habitacion` (tipo, `adultos`, `ninos`, `areaM2`, precio) |
+| RF-AH-04 | Registrar servicios: nombre, descripción, precio, imágenes y si tienen costo | Hecho | `DialogosInventario.agregarServicio`, `Servicio` (nombre, descripción, precio, `tieneCosto`, `fotos` en Storage) |
 | RF-AH-05 | Ver el estado del taxista: asignado / en camino a recoger / llegó al destino | Hecho | `adminhotel/TrasladosEnCursoFragment` lee `serviciosTaxi` en tiempo real |
 | RF-AH-06 | Recibir la alerta de checkout y procesar el cobro de la tarjeta registrada | Parcial | `CheckoutsFragment`, `ReservaRepository.procesarCheckout`. La alerta es una notificación local: falta FCM |
 | RF-AH-07 | Añadir cobros adicionales por daños (monto, motivo y observación) | Hecho | `CheckoutHabitacionFragment`: monto, motivo y observación (`Reserva.cobroAdicional*`) |
@@ -89,14 +89,11 @@ El flujo completo cliente → checkout → taxi → finalizado se probó el 17/1
 
 | Requerimiento | Qué falta |
 |---|---|
-| RF-AH-03 | Guardar la capacidad como adultos y niños por separado (hoy es un solo texto) |
-| RF-AH-04 | Imágenes de cada servicio e indicador de si tiene costo |
 | RF-AH-06, RF-CL-05 | Notificaciones entre dispositivos con FCM: hoy la alerta de checkout y el aviso de cobro solo llegan con la app abierta |
 
 Otros pendientes que no cambian el estado de un requerimiento:
 
 - La aprobación del taxista se hace en el portal web y también en la app; lo ideal es que el portal la escriba en Firestore.
-- El administrador escribe la ubicación del hotel como texto; un selector en el mapa sería más cómodo.
 - Falta leer un QR real con la cámara de un teléfono (en el emulador se usa la lectura simulada de depuración).
 
 ---

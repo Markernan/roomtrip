@@ -45,6 +45,8 @@ public class Hotel implements Serializable {
 
     private String nombre;
     private String ubicacion;
+    private Double latitud;   // punto marcado en el mapa por el administrador (null si no lo marcó)
+    private Double longitud;
     private String contacto;
     // Activo por defecto: los hoteles que ve el cliente (constructor de 5 parámetros) están activos.
     private EstadoCuenta estado = EstadoCuenta.ACTIVO;
@@ -125,6 +127,10 @@ public class Hotel implements Serializable {
 
     public String getUbicacion() { return ubicacion; }
     public void setUbicacion(String ubicacion) { this.ubicacion = ubicacion; }
+    public Double getLatitud() { return latitud; }
+    public void setLatitud(Double latitud) { this.latitud = latitud; }
+    public Double getLongitud() { return longitud; }
+    public void setLongitud(Double longitud) { this.longitud = longitud; }
 
     public String getContacto() { return contacto; }
     public void setContacto(String contacto) { this.contacto = contacto; }

@@ -97,25 +97,33 @@ class UbicacionHotel {
         String direccion = h.getUbicacion();
         String consultaHotel = direccion != null && !direccion.trim().isEmpty() ? direccion : h.getNombre();
 
-        MapaHelper.buscarLugar(activity, consultaHotel, puntoHotel -> {
-            if (mapa == null || hotel != h) return;
-            if (puntoHotel != null) {
-                MapaHelper.ponerMarcador(mapa, null, puntoHotel, h.getNombre(), BitmapDescriptorFactory.HUE_AZURE);
-                agregarPunto(puntoHotel);
-            }
-            List<String> lugares = h.getLugaresCercanos();
-            if (lugares == null) return;
-            String zona = zonaDe(direccion);
-            for (String lugar : lugares) {
-                String consulta = zona != null ? lugar + ", " + zona : lugar;
-                MapaHelper.buscarLugar(activity, consulta, punto -> {
-                    if (mapa == null || hotel != h || punto == null) return;
-                    MapaHelper.ponerMarcador(mapa, null, punto,
-                            activity.getString(R.string.mapa_lugar_cercano, lugar), BitmapDescriptorFactory.HUE_ORANGE);
-                    agregarPunto(punto);
-                });
-            }
-        });
+        // Si el administrador marcó el hotel en el mapa, no hace falta buscar la dirección
+        if (h.getLatitud() != null && h.getLongitud() != null) {
+            marcarHotelYLugares(h, new LatLng(h.getLatitud(), h.getLongitud()));
+            return;
+        }
+        MapaHelper.buscarLugar(activity, consultaHotel, puntoHotel -> marcarHotelYLugares(h, puntoHotel));
+    }
+
+    private void marcarHotelYLugares(@NonNull Hotel h, @Nullable LatLng puntoHotel) {
+        String direccion = h.getUbicacion();
+        if (mapa == null || hotel != h) return;
+        if (puntoHotel != null) {
+            MapaHelper.ponerMarcador(mapa, null, puntoHotel, h.getNombre(), BitmapDescriptorFactory.HUE_AZURE);
+            agregarPunto(puntoHotel);
+        }
+        List<String> lugares = h.getLugaresCercanos();
+        if (lugares == null) return;
+        String zona = zonaDe(direccion);
+        for (String lugar : lugares) {
+            String consulta = zona != null ? lugar + ", " + zona : lugar;
+            MapaHelper.buscarLugar(activity, consulta, punto -> {
+                if (mapa == null || hotel != h || punto == null) return;
+                MapaHelper.ponerMarcador(mapa, null, punto,
+                        activity.getString(R.string.mapa_lugar_cercano, lugar), BitmapDescriptorFactory.HUE_ORANGE);
+                agregarPunto(punto);
+            });
+        }
     }
 
     /**

@@ -9,7 +9,9 @@ public class Habitacion {
     private String id;
     private int areaM2;
     private String tipo;
-    private String capacidad;
+    private String capacidad;   // texto para mostrar, p. ej. "2 adultos, 1 niño"
+    private int adultos;
+    private int ninos;
     private double precio;
     private EstadoHabitacion estado;
 
@@ -37,4 +39,23 @@ public class Habitacion {
     public void setCapacidad(String capacidad) { this.capacidad = capacidad; }
     public void setPrecio(double precio) { this.precio = precio; }
     public void setEstado(EstadoHabitacion estado) { this.estado = estado; }
+
+    public int getAdultos() { return adultos; }
+    public void setAdultos(int adultos) { this.adultos = adultos; }
+    public int getNinos() { return ninos; }
+    public void setNinos(int ninos) { this.ninos = ninos; }
+
+    /** Guarda la capacidad por separado (RF-AH-03) y deja el texto que muestran las pantallas. */
+    public void ponerCapacidad(int adultos, int ninos) {
+        this.adultos = adultos;
+        this.ninos = ninos;
+        this.capacidad = textoCapacidad(adultos, ninos);
+    }
+
+    /** "2 adultos", "1 adulto, 1 niño", "2 adultos, 2 niños". */
+    public static String textoCapacidad(int adultos, int ninos) {
+        String texto = adultos + (adultos == 1 ? " adulto" : " adultos");
+        if (ninos > 0) texto += ", " + ninos + (ninos == 1 ? " niño" : " niños");
+        return texto;
+    }
 }

@@ -16,6 +16,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.util.Pair;
 
+import com.bumptech.glide.Glide;
 import com.example.roomtrip.R;
 import com.example.roomtrip.data.firebase.HotelRepository;
 import com.example.roomtrip.data.firebase.ReservaRepository;
@@ -208,9 +209,10 @@ public class DetalleHotelActivity extends AppCompatActivity {
             contenedor.removeAllViews();
             for (Servicio s : lista) {
                 String detalle = s.getDescripcion() != null && !s.getDescripcion().isEmpty() ? s.getDescripcion() : s.getCategoria();
-                String precio = s.getPrecio() > 0 ? getString(R.string.cliente_servicio_precio, s.getPrecio())
+                String precio = s.cobra() ? getString(R.string.cliente_servicio_precio, s.getPrecio())
                         : getString(R.string.cliente_servicio_gratis);
-                agregarServicio(contenedor, iconoServicio(s), s.getNombre(), detalle + " · " + precio);
+                View fila = agregarServicio(contenedor, iconoServicio(s), s.getNombre(), detalle + " · " + precio);
+                mostrarFotosServicio(fila, s.getFotos());
             }
             // RN-005: traslado gratuito al aeropuerto si la reserva alcanza el monto mínimo del hotel
             double minimo = hotel != null ? hotel.getMontoMinimoTaxi() : Hotel.MONTO_MINIMO_TAXI_POR_DEFECTO;
@@ -227,12 +229,32 @@ public class DetalleHotelActivity extends AppCompatActivity {
         return R.drawable.ic_check;
     }
 
-    private void agregarServicio(LinearLayout contenedor, int icono, String nombre, String descripcion) {
+    /** Miniaturas de las imágenes del servicio (RF-AH-04). */
+    private void mostrarFotosServicio(View fila, List<String> fotos) {
+        if (fotos == null || fotos.isEmpty()) return;
+        LinearLayout contenedor = fila.findViewById(R.id.contenedorFotosServicio);
+        int lado = (int) (72 * getResources().getDisplayMetrics().density);
+        int margen = (int) (6 * getResources().getDisplayMetrics().density);
+        for (String url : fotos) {
+            ImageView foto = new ImageView(this);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(lado, lado);
+            params.setMarginEnd(margen);
+            foto.setLayoutParams(params);
+            foto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            foto.setContentDescription(null);
+            Glide.with(foto).load(url).placeholder(R.drawable.hotel_placeholder).centerCrop().into(foto);
+            contenedor.addView(foto);
+        }
+        fila.findViewById(R.id.scrollFotosServicio).setVisibility(View.VISIBLE);
+    }
+
+    private View agregarServicio(LinearLayout contenedor, int icono, String nombre, String descripcion) {
         View fila = LayoutInflater.from(this).inflate(R.layout.fila_servicio, contenedor, false);
         ((ImageView) fila.findViewById(R.id.ivIconoServicio)).setImageResource(icono);
         ((TextView) fila.findViewById(R.id.tvNombreServicio)).setText(nombre);
         ((TextView) fila.findViewById(R.id.tvDescripcionServicio)).setText(descripcion);
         contenedor.addView(fila);
+        return fila;
     }
 
     private void cargarOpiniones() {

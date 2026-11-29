@@ -36,6 +36,22 @@
             android:textColor="@color/texto_secundario"
             android:textSize="12sp"
             android:fontFamily="@font/poppins_regular" />
+
+        <!-- RF-AH-04: imágenes del servicio, si el hotel las subió -->
+        <HorizontalScrollView
+            android:id="@+id/scrollFotosServicio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/contenedorFotosServicio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
     </LinearLayout>
 
 </LinearLayout>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lab 6: nuevo servicio del hotel (hoteles/{id}/servicios) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -31,6 +32,15 @@
         android:importantForAutofill="no"
         android:inputType="textCapSentences|textMultiLine" />
 
+    <!-- RF-AH-04: si el servicio tiene costo; si no, no se pide precio -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/swTieneCosto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:checked="true"
+        android:text="@string/inventario_tiene_costo" />
+
     <EditText
         android:id="@+id/etPrecioServicio"
         android:layout_width="match_parent"
@@ -38,4 +48,26 @@
         android:hint="@string/inventario_hint_precio_servicio"
         android:importantForAutofill="no"
         android:inputType="numberDecimal" />
+
+    <!-- RF-AH-04: imágenes del servicio (opcionales, hasta 5) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnFotosServicio"
+        style="@style/Widget.Material3.Button.TextButton.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/inventario_agregar_fotos_servicio"
+        app:icon="@android:drawable/ic_menu_gallery" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/contenedorFotosServicio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 </LinearLayout>

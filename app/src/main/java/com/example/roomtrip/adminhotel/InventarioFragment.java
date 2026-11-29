@@ -1,18 +1,23 @@
 package com.example.roomtrip.adminhotel;
 
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.roomtrip.R;
+import com.example.roomtrip.data.firebase.Callbacks;
 import com.example.roomtrip.data.firebase.HotelRepository;
 import com.example.roomtrip.data.model.Habitacion;
 import com.example.roomtrip.databinding.FragmentInventarioBinding;
@@ -31,6 +36,13 @@ public class InventarioFragment extends Fragment {
     private String hotelId;
     private boolean esPestaniaHabitaciones = true;
     private List<Habitacion> habitaciones = new ArrayList<>();
+
+    // Selector de imágenes para el diálogo de servicio (se registra antes de que el fragment arranque)
+    private Callbacks.Exito<List<Uri>> alElegirFotos;
+    private final ActivityResultLauncher<PickVisualMediaRequest> selectorFotos = registerForActivityResult(
+            new ActivityResultContracts.PickMultipleVisualMedia(DialogosInventario.FOTOS_SERVICIO_MAX), uris -> {
+                if (alElegirFotos != null && !uris.isEmpty()) alElegirFotos.onExito(uris);
+            });
 
     @Nullable
     @Override
@@ -72,7 +84,11 @@ public class InventarioFragment extends Fragment {
             if (esPestaniaHabitaciones) {
                 DialogosInventario.agregarHabitacion(requireContext(), hotelId, precioMinimo(), this::cargarHabitaciones);
             } else {
-                DialogosInventario.agregarServicio(requireContext(), hotelId, this::cargarServicios);
+                DialogosInventario.agregarServicio(requireContext(), hotelId, alElegir -> {
+                    alElegirFotos = alElegir;
+                    selectorFotos.launch(new PickVisualMediaRequest.Builder()
+                            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+                }, this::cargarServicios);
             }
         });
     }
