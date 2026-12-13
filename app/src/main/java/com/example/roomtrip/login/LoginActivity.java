@@ -2,14 +2,21 @@ package com.example.roomtrip.login;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.SpannableString;
 import android.text.Spannable;
+import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.UnderlineSpan;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.StringRes;
@@ -41,7 +48,11 @@ import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract;
 import com.firebase.ui.auth.IdpResponse;
 import com.firebase.ui.auth.data.model.FirebaseAuthUIAuthenticationResult;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -71,6 +82,7 @@ public class LoginActivity extends AppCompatActivity {
     private ActivityLoginBinding binding;
     private UsuarioRepository usuarios;
     private boolean correoVerificacionEnviado;
+    private OnBackPressedCallback volverDeCorreoCallback;
 
     // Resultado de las pantallas de FirebaseUI. Es un campo: debe registrarse antes de onStart
     private final ActivityResultLauncher<Intent> signInLauncher =
@@ -105,11 +117,15 @@ public class LoginActivity extends AppCompatActivity {
                 1500
         );
 
-        binding.btnContinuarEmail.setOnClickListener(v -> abrirFirebaseUiEmail());
+        binding.btnContinuarEmail.setOnClickListener(v -> mostrarFormularioCorreo(true));
         binding.btnContinuarGoogle.setOnClickListener(v -> abrirFirebaseUiGoogle());
+        binding.btnIniciarSesionEmail.setOnClickListener(v -> iniciarSesionConCorreo());
+        binding.btnVolverOpciones.setOnClickListener(v -> mostrarFormularioCorreo(false));
+        binding.tvOlvideContrasena.setOnClickListener(v -> enviarRecuperacionContrasena());
         binding.tvRegistrarse.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegistroActivity.class)));
 
+        configurarFormularioCorreo();
         configurarTextoLegal();
 
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
@@ -144,13 +160,185 @@ public class LoginActivity extends AppCompatActivity {
         tvLegal.setText(ss);
     }
 
-    // ---------- Firebase Authentication (FirebaseUI) ----------
+    // ---------- Acceso con correo (estilo unificado) y Google (FirebaseUI) ----------
 
-    private void abrirFirebaseUiEmail() {
-        List<AuthUI.IdpConfig> proveedores = Collections.singletonList(
-                new AuthUI.IdpConfig.EmailBuilder().build()
-        );
-        lanzarFirebaseUi(proveedores);
+    private void configurarFormularioCorreo() {
+        limpiarErrorAlEscribir(binding.tilCorreo, binding.etCorreoLogin);
+        limpiarErrorAlEscribir(binding.tilContrasena, binding.etContrasenaLogin);
+
+        binding.etContrasenaLogin.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                iniciarSesionConCorreo();
+                return true;
+            }
+            return false;
+        });
+
+        volverDeCorreoCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                mostrarFormularioCorreo(false);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, volverDeCorreoCallback);
+    }
+
+    private void limpiarErrorAlEscribir(TextInputLayout layout, TextInputEditText input) {
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                limpiarError(layout);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+    }
+
+    private void mostrarFormularioCorreo(boolean mostrar) {
+        binding.layoutButtons.setVisibility(mostrar ? View.GONE : View.VISIBLE);
+        binding.layoutEmailForm.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+        binding.tvAyudaLogin.setText(mostrar
+                ? R.string.login_ayuda_correo
+                : R.string.login_ayuda_inicial);
+
+        if (volverDeCorreoCallback != null) {
+            volverDeCorreoCallback.setEnabled(mostrar);
+        }
+
+        limpiarError(binding.tilCorreo);
+        limpiarError(binding.tilContrasena);
+
+        ViewGroup.LayoutParams lp = binding.ivIlustracionLogin.getLayoutParams();
+        lp.width = dp(mostrar ? 116 : 180);
+        lp.height = dp(mostrar ? 100 : 155);
+        binding.ivIlustracionLogin.setLayoutParams(lp);
+
+        if (mostrar) {
+            binding.etCorreoLogin.requestFocus();
+        } else {
+            binding.etContrasenaLogin.setText("");
+            ocultarTeclado();
+        }
+    }
+
+    private int dp(int valor) {
+        return Math.round(valor * getResources().getDisplayMetrics().density);
+    }
+
+    private void iniciarSesionConCorreo() {
+        limpiarError(binding.tilCorreo);
+        limpiarError(binding.tilContrasena);
+
+        String correo = textoDe(binding.etCorreoLogin).trim();
+        String contrasena = textoDe(binding.etContrasenaLogin);
+
+        boolean valido = true;
+        if (correo.isEmpty()) {
+            binding.tilCorreo.setError(getString(R.string.cliente_campo_obligatorio));
+            valido = false;
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            binding.tilCorreo.setError(getString(R.string.cliente_correo_invalido));
+            valido = false;
+        }
+
+        if (contrasena.isEmpty()) {
+            binding.tilContrasena.setError(getString(R.string.cliente_campo_obligatorio));
+            valido = false;
+        }
+
+        if (!valido) {
+            if (binding.tilCorreo.getError() != null) {
+                binding.etCorreoLogin.requestFocus();
+            } else {
+                binding.etContrasenaLogin.requestFocus();
+            }
+            return;
+        }
+
+        ocultarTeclado();
+        mostrarCargando(true);
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(correo, contrasena)
+                .addOnSuccessListener(resultado -> {
+                    FirebaseUser usuario = resultado.getUser();
+                    if (usuario != null) {
+                        Log.d(TAG, "Firebase uid: " + usuario.getUid());
+                    }
+                    correoVerificacionEnviado = false;
+                    validarUsuario(true);
+                })
+                .addOnFailureListener(e -> {
+                    Log.w(TAG, "No se pudo iniciar sesión con correo", e);
+                    mostrarCargando(false);
+                    manejarErrorLoginCorreo(e);
+                });
+    }
+
+    private void manejarErrorLoginCorreo(Exception e) {
+        if (e instanceof FirebaseAuthInvalidCredentialsException
+                || e instanceof FirebaseAuthInvalidUserException) {
+            binding.tilContrasena.setError(getString(R.string.login_error_credenciales));
+            binding.etContrasenaLogin.requestFocus();
+        } else if (e instanceof FirebaseTooManyRequestsException) {
+            Toast.makeText(this, R.string.login_error_demasiados_intentos, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, ErroresFirebase.mensaje(this, e), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void enviarRecuperacionContrasena() {
+        limpiarError(binding.tilCorreo);
+        String correo = textoDe(binding.etCorreoLogin).trim();
+
+        if (correo.isEmpty()) {
+            binding.tilCorreo.setError(getString(R.string.login_reset_ingresa_correo));
+            binding.etCorreoLogin.requestFocus();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            binding.tilCorreo.setError(getString(R.string.cliente_correo_invalido));
+            binding.etCorreoLogin.requestFocus();
+            return;
+        }
+
+        ocultarTeclado();
+        mostrarCargando(true);
+        FirebaseAuth.getInstance().setLanguageCode(IDIOMA_CORREOS);
+        FirebaseAuth.getInstance().sendPasswordResetEmail(correo)
+                .addOnSuccessListener(unused -> {
+                    mostrarCargando(false);
+                    Toast.makeText(this, getString(R.string.login_reset_enviado, correo), Toast.LENGTH_LONG).show();
+                })
+                .addOnFailureListener(e -> {
+                    Log.w(TAG, "No se pudo enviar recuperación de contraseña", e);
+                    mostrarCargando(false);
+                    Toast.makeText(this, R.string.login_reset_error, Toast.LENGTH_LONG).show();
+                });
+    }
+
+    private void limpiarError(TextInputLayout layout) {
+        if (layout.getError() != null) {
+            layout.setError(null);
+        }
+        if (layout.isErrorEnabled()) {
+            layout.setErrorEnabled(false);
+        }
+    }
+
+    private String textoDe(TextInputEditText input) {
+        return input.getText() != null ? input.getText().toString() : "";
+    }
+
+    private void ocultarTeclado() {
+        View foco = getCurrentFocus();
+        if (foco == null) foco = binding.getRoot();
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(foco.getWindowToken(), 0);
+        }
     }
 
     private void abrirFirebaseUiGoogle() {
@@ -503,6 +691,11 @@ public class LoginActivity extends AppCompatActivity {
         binding.progressLogin.setVisibility(cargando ? View.VISIBLE : View.GONE);
         binding.btnContinuarEmail.setEnabled(!cargando);
         binding.btnContinuarGoogle.setEnabled(!cargando);
+        binding.tilCorreo.setEnabled(!cargando);
+        binding.tilContrasena.setEnabled(!cargando);
+        binding.btnIniciarSesionEmail.setEnabled(!cargando);
+        binding.btnVolverOpciones.setEnabled(!cargando);
+        binding.tvOlvideContrasena.setEnabled(!cargando);
         binding.tvRegistrarse.setEnabled(!cargando);
     }
 }

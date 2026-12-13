@@ -6,204 +6,356 @@
     android:background="@color/blanco">
 
     <!-- Login Content -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/blanco"
-        android:padding="24dp">
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none">
 
-        <!-- 1. Cabecera -->
-        <TextView
-            android:id="@+id/tvAppName"
-            android:layout_width="wrap_content"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:fontFamily="@font/poppins_bold"
-            android:text="RoomTrip.com"
-            android:textColor="@color/texto_principal"
-            android:textSize="20sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:background="@color/blanco"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="12dp">
 
-        <!-- 2. Ilustración -->
-        <ImageView
-            android:id="@+id/ivIlustracionLogin"
-            android:layout_width="180dp"
-            android:layout_height="155dp"
-            android:layout_marginTop="16dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ilustracion_login"
-            android:contentDescription="Ilustración de bienvenida"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvAppName" />
-
-        <!-- 3 & 4. Título y Subtítulo -->
-        <LinearLayout
-            android:id="@+id/layoutMainBlock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/ivIlustracionLogin">
-
+            <!-- 1. Cabecera -->
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/poppins_bold"
-                android:gravity="center"
-                android:text="Hospedaje y movilidad conectados en cada destino"
-                android:textColor="@color/texto_principal"
-                android:textSize="21sp"
-                android:lineSpacingExtra="2dp" />
-
-            <TextView
-                android:id="@+id/tvAyudaLogin"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_regular"
-                android:gravity="center"
-                android:text="Inicia sesión para gestionar tus reservas, hoteles o traslados."
-                android:textColor="@color/texto_secundario"
-                android:textSize="13sp" />
-
-        </LinearLayout>
-
-        <!-- 5. Botones de Acceso -->
-        <LinearLayout
-            android:id="@+id/layoutButtons"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/layoutMainBlock">
-
-            <!-- Botón Continuar con Google -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnContinuarGoogle"
-                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:backgroundTint="@color/blanco"
-                android:fontFamily="@font/poppins_medium"
-                android:gravity="center"
-                android:text="Continuar con Google"
-                android:textAllCaps="false"
-                android:textColor="@color/texto_principal"
-                android:textSize="15sp"
-                app:cornerRadius="12dp"
-                app:icon="@drawable/ic_google_logo"
-                app:iconGravity="textStart"
-                app:iconPadding="12dp"
-                app:iconTint="@null"
-                app:strokeColor="#CBD5E1"
-                app:strokeWidth="1dp" />
-
-            <!-- Botón Continuar con Email -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnContinuarEmail"
-                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="14dp"
-                android:backgroundTint="@color/turquesa"
-                android:fontFamily="@font/poppins_medium"
-                android:gravity="center"
-                android:text="Continuar con email"
-                android:textAllCaps="false"
-                android:textColor="@color/blanco"
-                android:textSize="15sp"
-                app:cornerRadius="12dp"
-                app:icon="@drawable/ic_email"
-                app:iconGravity="textStart"
-                app:iconPadding="12dp"
-                app:iconTint="@color/blanco" />
-
-        </LinearLayout>
-
-        <!-- ProgressBar -->
-        <ProgressBar
-            android:id="@+id/progressLogin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:indeterminate="true"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/layoutButtons" />
-
-        <!-- 6. Registro -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/progressLogin">
-
-            <TextView
+                android:id="@+id/tvAppName"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/poppins_regular"
-                android:text="@string/login_sin_cuenta"
-                android:textColor="@color/texto_secundario"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvRegistrarse"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/poppins_semibold"
-                android:text="@string/login_registrate"
-                android:textColor="@color/turquesa"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-        <!-- 7. Pie de página anclado abajo -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
-
-            <TextView
-                android:id="@+id/tvLegal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/poppins_regular"
-                android:gravity="center"
-                android:textColor="@color/texto_secundario"
-                android:textSize="11sp" />
-
-            <TextView
-                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:fontFamily="@font/poppins_medium"
+                android:fontFamily="@font/poppins_bold"
+                android:text="RoomTrip.com"
+                android:textColor="@color/texto_principal"
+                android:textSize="20sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- 2. Ilustración -->
+            <ImageView
+                android:id="@+id/ivIlustracionLogin"
+                android:layout_width="180dp"
+                android:layout_height="155dp"
+                android:layout_marginTop="10dp"
+                android:contentDescription="Ilustración de bienvenida"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ilustracion_login"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvAppName" />
+
+            <!-- 3 & 4. Título y Subtítulo -->
+            <LinearLayout
+                android:id="@+id/layoutMainBlock"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="© 2026 RoomTrip.com"
-                android:textColor="@color/texto_secundario"
-                android:textSize="11sp" />
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivIlustracionLogin">
 
-        </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Hospedaje y movilidad conectados en cada destino"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="20sp" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/tvAyudaLogin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/poppins_regular"
+                    android:gravity="center"
+                    android:text="@string/login_ayuda_inicial"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <!-- 5. Contenedor de acceso (Opciones iniciales o Formulario de correo) -->
+            <FrameLayout
+                android:id="@+id/layoutAccessContainer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutMainBlock">
+
+                <!-- 5a. Botones de Acceso Iniciales -->
+                <LinearLayout
+                    android:id="@+id/layoutButtons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Botón Continuar con Google -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnContinuarGoogle"
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:backgroundTint="@color/blanco"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="Continuar con Google"
+                        android:textAllCaps="false"
+                        android:textColor="@color/texto_principal"
+                        android:textSize="15sp"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_google_logo"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconTint="@null"
+                        app:strokeColor="#CBD5E1"
+                        app:strokeWidth="1dp" />
+
+                    <!-- Botón Continuar con Email -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnContinuarEmail"
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="@color/turquesa"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="Continuar con email"
+                        android:textAllCaps="false"
+                        android:textColor="@color/blanco"
+                        android:textSize="15sp"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_email"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconTint="@color/blanco" />
+
+                </LinearLayout>
+
+                <!-- 5b. Formulario de Acceso con Correo (emparejado con la pantalla inicial) -->
+                <LinearLayout
+                    android:id="@+id/layoutEmailForm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilCorreo"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:boxBackgroundColor="@color/blanco"
+                        app:boxBackgroundMode="outline"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxStrokeColor="@color/selector_borde_input_login"
+                        app:boxStrokeWidth="1dp"
+                        app:boxStrokeWidthFocused="1.5dp"
+                        app:hintEnabled="false"
+                        app:startIconDrawable="@drawable/ic_email"
+                        app:startIconTint="@color/texto_secundario">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etCorreoLogin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_regular"
+                            android:hint="@string/cliente_hint_correo"
+                            android:imeOptions="actionNext"
+                            android:inputType="textEmailAddress"
+                            android:minHeight="48dp"
+                            android:paddingVertical="12dp"
+                            android:textColor="@color/texto_principal"
+                            android:textColorHint="@color/texto_secundario"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilContrasena"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        app:boxBackgroundColor="@color/blanco"
+                        app:boxBackgroundMode="outline"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxStrokeColor="@color/selector_borde_input_login"
+                        app:boxStrokeWidth="1dp"
+                        app:boxStrokeWidthFocused="1.5dp"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/texto_secundario"
+                        app:hintEnabled="false"
+                        app:startIconDrawable="@drawable/ic_lock"
+                        app:startIconTint="@color/texto_secundario">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etContrasenaLogin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_regular"
+                            android:hint="@string/cliente_hint_contrasena"
+                            android:imeOptions="actionDone"
+                            android:inputType="textPassword"
+                            android:minHeight="48dp"
+                            android:paddingVertical="12dp"
+                            android:textColor="@color/texto_principal"
+                            android:textColorHint="@color/texto_secundario"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:id="@+id/tvOlvideContrasena"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/poppins_medium"
+                        android:paddingVertical="2dp"
+                        android:text="@string/login_olvide_contrasena"
+                        android:textColor="@color/turquesa"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnIniciarSesionEmail"
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="@color/turquesa"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="@string/login_iniciar_sesion"
+                        android:textAllCaps="false"
+                        android:textColor="@color/blanco"
+                        android:textSize="15sp"
+                        app:cornerRadius="12dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnVolverOpciones"
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="@color/blanco"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="@string/login_volver_opciones"
+                        android:textAllCaps="false"
+                        android:textColor="@color/texto_principal"
+                        android:textSize="14sp"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_arrow_back"
+                        app:iconGravity="textStart"
+                        app:iconPadding="10dp"
+                        app:iconTint="@color/texto_principal"
+                        app:strokeColor="#CBD5E1"
+                        app:strokeWidth="1dp" />
+
+                </LinearLayout>
+
+            </FrameLayout>
+
+            <!-- ProgressBar -->
+            <ProgressBar
+                android:id="@+id/progressLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutAccessContainer" />
+
+            <!-- 6. Registro -->
+            <LinearLayout
+                android:id="@+id/layoutRegistro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/progressLogin">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_regular"
+                    android:text="@string/login_sin_cuenta"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvRegistrarse"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="@string/login_registrate"
+                    android:textColor="@color/turquesa"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- 7. Pie de página anclado abajo -->
+            <LinearLayout
+                android:id="@+id/layoutFooter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="4dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutRegistro"
+                app:layout_constraintVertical_bias="1.0">
+
+                <TextView
+                    android:id="@+id/tvLegal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_regular"
+                    android:gravity="center"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:gravity="center"
+                    android:text="© 2026 RoomTrip.com"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
 
     <!-- Splash Screen Overlay -->
     <LinearLayout

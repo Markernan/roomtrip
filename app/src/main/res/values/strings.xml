@@ -237,6 +237,7 @@
     <string name="toast_taxista_permiso_notificaciones">Sin permiso no recibirás avisos de pedidos</string>
     <string name="toast_taxista_activar_disponible">Activa \"Disponible\" para recibir y aceptar pedidos</string>
     <string name="toast_taxista_servicio_en_curso">Ya tienes un servicio en curso</string>
+    <string name="toast_taxista_no_retroceder_en_curso">Tienes un servicio en curso. Finalízalo antes de volver a buscar pasajeros.</string>
     <string name="toast_taxista_recuperando_servicio">Recuperando servicio en curso (%1$s)</string>
     <string name="toast_taxista_sin_servicio">No hay un servicio en traslado</string>
     <string name="notif_canal_pedidos">Pedidos de taxi</string>
@@ -320,6 +321,15 @@
     <string name="notif_cobro_titulo">Cobro realizado</string>
     <string name="notif_cobro_texto">Se cobraron %1$s por tu estadía en %2$s</string>
     <!-- Lab 6: login único y registro -->
+    <string name="login_ayuda_inicial">Inicia sesión para gestionar tus reservas, hoteles o traslados.</string>
+    <string name="login_ayuda_correo">Ingresa tu correo y contraseña para continuar.</string>
+    <string name="login_olvide_contrasena">¿Olvidaste tu contraseña?</string>
+    <string name="login_volver_opciones">Otras opciones de acceso</string>
+    <string name="login_error_credenciales">Correo o contraseña incorrectos.</string>
+    <string name="login_error_demasiados_intentos">Demasiados intentos fallidos. Espera un momento e inténtalo de nuevo.</string>
+    <string name="login_reset_ingresa_correo">Ingresa tu correo arriba para enviarte el enlace de recuperación.</string>
+    <string name="login_reset_enviado">Te enviamos un correo a %1$s para restablecer tu contraseña.</string>
+    <string name="login_reset_error">No pudimos enviar el correo de recuperación. Verifica tu dirección e inténtalo de nuevo.</string>
     <string name="login_bienvenido">Bienvenido de vuelta</string>
     <string name="login_ayuda">Inicia sesión con tu correo o con Google. La app reconoce si eres cliente, administrador de hotel, taxista o superadmin.</string>
     <string name="login_sin_cuenta">¿No tienes cuenta? </string>
