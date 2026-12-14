@@ -95,11 +95,22 @@ public class CheckoutActivity extends AppCompatActivity {
                 return;
             }
             reserva = encontrada;
+            // Si el hotel no se puede leer se continúa igual: mostrarReserva usa el monto mínimo por
+            // defecto para el taxi. Antes se quedaba con los dos botones en gris y sin salida
             new HotelRepository().obtener(reserva.getHotelId(), h -> {
                 hotel = h;
                 mostrarReserva();
-            }, this::mostrarError);
-        }, this::mostrarError);
+            }, e -> {
+                Log.w(TAG, "No se pudo leer el hotel " + reserva.getHotelId()
+                        + "; se usa el monto mínimo por defecto", e);
+                mostrarReserva();
+            });
+        }, e -> {
+            // Sin la reserva no hay checkout posible: se avisa y se cierra, en vez de dejar la
+            // pantalla bloqueada
+            mostrarError(e);
+            finish();
+        });
     }
 
     private void mostrarReserva() {
