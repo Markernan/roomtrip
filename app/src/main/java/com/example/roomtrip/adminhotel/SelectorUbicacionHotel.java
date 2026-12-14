@@ -28,10 +28,10 @@ import java.util.Locale;
  * Selector de la ubicación del hotel en un mapa (RF-AH-01). El administrador toca el mapa para marcar el
  * hotel; al confirmar se devuelven las coordenadas y la dirección que da el {@link Geocoder} para ese punto.
  */
-final class SelectorUbicacionHotel {
+public final class SelectorUbicacionHotel {
 
     /** Punto elegido y su dirección (puede ser null si el geocoder no encontró una). */
-    interface AlElegir {
+    public interface AlElegir {
         void elegido(@NonNull LatLng punto, @Nullable String direccion);
     }
 
@@ -42,7 +42,7 @@ final class SelectorUbicacionHotel {
      * @param inicial punto ya guardado del hotel, o null
      * @param direccionActual texto del campo de dirección, para centrar el mapa si no hay punto guardado
      */
-    static void mostrar(@NonNull Activity activity, @Nullable LatLng inicial, @Nullable String direccionActual,
+    public static void mostrar(@NonNull Activity activity, @Nullable LatLng inicial, @Nullable String direccionActual,
                         @NonNull AlElegir alElegir) {
         MapView mapView = new MapView(activity);
         int alto = (int) (360 * activity.getResources().getDisplayMetrics().density);

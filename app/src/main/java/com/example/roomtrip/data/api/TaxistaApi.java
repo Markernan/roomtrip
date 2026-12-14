@@ -23,6 +23,8 @@ public class TaxistaApi {
     private String apellidos;
     private String correo;
     private String telefono;
+    private String tipoDocumento;   // la vista reducida de la API puede no enviarlos
+    private String numeroDocumento;
     private String fotoUrl;
     private String vehiculoMarca;
     private String vehiculoModelo;
@@ -52,6 +54,14 @@ public class TaxistaApi {
 
     public String getCorreo() {
         return correo;
+    }
+
+    public String getTipoDocumento() {
+        return tipoDocumento;
+    }
+
+    public String getNumeroDocumento() {
+        return numeroDocumento;
     }
 
     public String getTelefono() {

@@ -6,6 +6,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.example.roomtrip.push.AvisosPush;
 import com.example.roomtrip.adminhotel.AdminSession;
 import com.example.roomtrip.cliente.data.SesionClienteManager;
 import com.example.roomtrip.cliente.notificaciones.ClienteNotificationHelper;
@@ -56,6 +57,7 @@ public final class SesionFirebase {
      */
     public static void cerrarSesion(Activity activity, RolUsuario rol) {
         RegistroEventos.registrar(RegistroEventos.CIERRE_SESION, rol, "Cierre de sesión");
+        AvisosPush.olvidar();
         AuthUI.getInstance().signOut(activity).addOnCompleteListener(tarea -> {
             if (!tarea.isSuccessful()) {
                 Log.w(TAG, "signOut terminó con error; se limpia la sesión local igual", tarea.getException());

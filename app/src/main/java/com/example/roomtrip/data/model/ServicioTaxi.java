@@ -57,6 +57,10 @@ public class ServicioTaxi {
      * del taxista cada pocos segundos; el cliente la lee para mover el marcador del taxi en el mapa.
      */
     private GeoPoint ubicacionTaxista;
+    /** Punto de recojo (el que se marcó en el mapa para el hotel) y destino; null en hoteles sin marcar. */
+    private GeoPoint ubicacionHotel;
+    private String hotelDireccion;
+    private GeoPoint ubicacionAeropuerto;
     private Date fechaUbicacion;
 
     @ServerTimestamp
@@ -168,6 +172,13 @@ public class ServicioTaxi {
 
     public String getTaxistaNombre() { return taxistaNombre; }
     public void setTaxistaNombre(String taxistaNombre) { this.taxistaNombre = taxistaNombre; }
+
+    public GeoPoint getUbicacionHotel() { return ubicacionHotel; }
+    public void setUbicacionHotel(GeoPoint ubicacionHotel) { this.ubicacionHotel = ubicacionHotel; }
+    public String getHotelDireccion() { return hotelDireccion; }
+    public void setHotelDireccion(String hotelDireccion) { this.hotelDireccion = hotelDireccion; }
+    public GeoPoint getUbicacionAeropuerto() { return ubicacionAeropuerto; }
+    public void setUbicacionAeropuerto(GeoPoint ubicacionAeropuerto) { this.ubicacionAeropuerto = ubicacionAeropuerto; }
 
     public GeoPoint getUbicacionTaxista() { return ubicacionTaxista; }
     public void setUbicacionTaxista(GeoPoint ubicacionTaxista) { this.ubicacionTaxista = ubicacionTaxista; }

@@ -5,9 +5,12 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.EditText;
+import android.view.View;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.bumptech.glide.Glide;
+import com.example.roomtrip.data.api.TaxiServicios;
 import com.example.roomtrip.R;
 import com.example.roomtrip.data.firebase.UsuarioRepository;
 import com.example.roomtrip.data.model.PerfilUsuario;
@@ -76,6 +79,7 @@ public class PerfilTaxistaActivity extends AppCompatActivity {
                 return;
             }
             mostrar(perfil);
+            completarDesdePortal(perfil.getCorreo());
         }, e -> {
             Log.e(TAG, "No se pudo leer el perfil", e);
             Toast.makeText(this, ErroresFirebase.mensaje(this, e), Toast.LENGTH_LONG).show();
@@ -92,6 +96,44 @@ public class PerfilTaxistaActivity extends AppCompatActivity {
         binding.etTelefono.setText(perfil.getTelefono());
         binding.etDomicilio.setText(perfil.getDomicilio());
         binding.etPlaca.setText(perfil.getPlaca());
+    }
+
+    /**
+     * Los datos que el taxista registró en el portal web se muestran aquí: completan los campos vacíos del
+     * perfil, y el vehículo y las fotos vienen siempre del portal. Si la API no responde queda lo de Firestore.
+     */
+    private void completarDesdePortal(String correo) {
+        if (TextUtils.isEmpty(correo)) return;
+        TaxiServicios.repositorio().buscarPorCorreo(correo, t -> {
+            if (t == null || isFinishing() || isDestroyed()) return;
+            // Al sincronizar se guardaba el nombre completo en "nombres": se separa como en el portal
+            if (texto(binding.etApellidos).isEmpty() && !TextUtils.isEmpty(t.getApellidos())) {
+                binding.etNombres.setText(t.getNombres());
+                binding.etApellidos.setText(t.getApellidos());
+            }
+            completar(binding.etTipoDocumento, t.getTipoDocumento());
+            completar(binding.etNumeroDocumento, t.getNumeroDocumento());
+            completar(binding.etTelefono, t.getTelefono());
+            completar(binding.etPlaca, t.getPlaca());
+
+            String vehiculo = t.descripcionVehiculo();
+            binding.tvVehiculo.setText(vehiculo);
+            binding.tvVehiculo.setVisibility(vehiculo.isEmpty() ? View.GONE : View.VISIBLE);
+            if (!TextUtils.isEmpty(t.getFotoUrl())) {
+                binding.ivFotoPerfil.setImageTintList(null);
+                binding.ivFotoPerfil.setPadding(0, 0, 0, 0); // el margen era para el ícono de ejemplo
+                Glide.with(this).load(t.getFotoUrl()).circleCrop().into(binding.ivFotoPerfil);
+            }
+            if (!TextUtils.isEmpty(t.getFotoVehiculoUrl())) {
+                binding.ivFotoAuto.setImageTintList(null);
+                binding.layoutSinFotoAuto.setVisibility(View.GONE);
+                Glide.with(this).load(t.getFotoVehiculoUrl()).centerCrop().into(binding.ivFotoAuto);
+            }
+        }, e -> Log.w(TAG, "No se pudieron leer los datos del portal", e));
+    }
+
+    private void completar(android.widget.EditText campo, String valor) {
+        if (campo.getText().toString().trim().isEmpty() && !TextUtils.isEmpty(valor)) campo.setText(valor);
     }
 
     /** Guarda con update() solo los campos editables; rol, estado y aprobación no se tocan. */

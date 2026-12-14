@@ -99,7 +99,7 @@ public class ServicioTaxiRepository {
 
     /**
      * Crea un pedido con id autogenerado ({@code add()}, Clase 9.2). Lo crea el cliente al pedir el
-     * taxi en el checkout; el botón "Simular nuevo pedido" del taxista también lo usa. Devuelve el id.
+     * taxi en el checkout. Devuelve el id.
      */
     public void crearPedido(@NonNull ServicioTaxi pedido, @NonNull Callbacks.Exito<String> exito,
                             @NonNull Callbacks.Fallo fallo) {

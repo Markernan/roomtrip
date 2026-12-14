@@ -73,6 +73,7 @@
                     android:layout_gravity="top|end"
                     android:background="@drawable/bg_badge_red"
                     android:gravity="center"
+                    android:id="@+id/tvBadgeAvisos"
                     android:text="@string/inicio_n3"
                     android:textColor="@android:color/white"
                     android:textSize="10sp" />
@@ -81,6 +82,7 @@
 
         <!-- Banner de advertencia -->
         <LinearLayout
+            android:id="@+id/layoutAvisoVisibilidad"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -140,10 +142,14 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_badge_teal"
+                android:background="@drawable/bg_badge_red"
                 android:gravity="center"
-                android:text="@string/inicio_n2"
+                android:id="@+id/tvCheckoutsConteo"
+                    android:text="@string/inicio_n2"
                 android:textColor="@android:color/white"
+                android:minWidth="20dp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1dp"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -174,13 +180,15 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/inicio_maria_gonzalez"
+                        android:id="@+id/tvNombreCheckout1"
+                    android:text="@string/inicio_maria_gonzalez"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/inicio_hab_204"
+                        android:id="@+id/tvHabCheckout1"
+                    android:text="@string/inicio_hab_204"
                         android:textColor="@color/text_gray"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -188,6 +196,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:id="@+id/tvHoraCheckout1"
                     android:text="@string/inicio_n11_00_am"
                     android:textColor="@color/teal"
                     android:textStyle="bold" />
@@ -221,13 +230,15 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/inicio_carlos_ruiz"
+                        android:id="@+id/tvNombreCheckout2"
+                    android:text="@string/inicio_carlos_ruiz"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/inicio_hab_308"
+                        android:id="@+id/tvHabCheckout2"
+                    android:text="@string/inicio_hab_308"
                         android:textColor="@color/text_gray"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -235,6 +246,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:id="@+id/tvHoraCheckout2"
                     android:text="@string/inicio_n12_00_pm"
                     android:textColor="@color/teal"
                     android:textStyle="bold" />
@@ -255,6 +267,7 @@
                 android:orientation="vertical"
                 android:gravity="center">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:id="@+id/tvOcupacion"
                     android:text="@string/inicio_n8_12" android:textStyle="bold" android:textSize="18sp" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/inicio_ocupacion" android:textColor="@color/text_gray" android:textSize="12sp" />
@@ -267,6 +280,7 @@
                 android:orientation="vertical"
                 android:gravity="center">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:id="@+id/tvMensajes"
                     android:text="@string/inicio_n5" android:textStyle="bold" android:textSize="18sp" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/inicio_mensajes" android:textColor="@color/text_gray" android:textSize="12sp" />
@@ -279,6 +293,7 @@
                 android:orientation="vertical"
                 android:gravity="center">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:id="@+id/tvIngresos"
                     android:text="@string/inicio_s_12_450" android:textStyle="bold" android:textSize="18sp" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/inicio_ingresos" android:textColor="@color/text_gray" android:textSize="12sp" />

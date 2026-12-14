@@ -53,3 +53,7 @@ $RECYCLE.BIN/
 # Python
 __pycache__/
 *.pyc
+
+# Cloud Functions
+functions/node_modules/
+firebase-debug.log

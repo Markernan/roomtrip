@@ -217,7 +217,8 @@ public class DetalleHotelActivity extends AppCompatActivity {
             // RN-005: traslado gratuito al aeropuerto si la reserva alcanza el monto mínimo del hotel
             double minimo = hotel != null ? hotel.getMontoMinimoTaxi() : Hotel.MONTO_MINIMO_TAXI_POR_DEFECTO;
             agregarServicio(contenedor, R.drawable.ic_taxi, getString(R.string.cliente_servicio_taxi),
-                    getString(R.string.cliente_servicio_taxi_detalle, minimo));
+                    minimo > 0 ? getString(R.string.cliente_servicio_taxi_detalle, minimo)
+                            : getString(R.string.cliente_servicio_taxi_siempre));
         }, this::mostrarError);
     }
 

@@ -66,6 +66,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tvPromedio"
                         android:text="@string/valoraciones_n4_6"
                         android:textColor="@color/text_dark"
                         android:textSize="36sp"
@@ -75,6 +76,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
+                        android:id="@+id/tvEstrellas"
                         android:text="@string/valoraciones_texto"
                         android:textColor="#F59E0B"
                         android:textSize="18sp" />
@@ -83,6 +85,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:id="@+id/tvBasadoEn"
                         android:text="@string/valoraciones_basado_en_48_valoraciones"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
@@ -94,11 +97,16 @@
                         android:background="#F1F5F9" />
 
                     <!-- Desglose por barras -->
-                    <include layout="@layout/item_rating_bar_row" />
-                    <include layout="@layout/item_rating_bar_row" />
-                    <include layout="@layout/item_rating_bar_row" />
-                    <include layout="@layout/item_rating_bar_row" />
-                    <include layout="@layout/item_rating_bar_row" />
+                    <include
+                        android:id="@+id/filaEstrellas5" layout="@layout/item_rating_bar_row" />
+                    <include
+                        android:id="@+id/filaEstrellas4" layout="@layout/item_rating_bar_row" />
+                    <include
+                        android:id="@+id/filaEstrellas3" layout="@layout/item_rating_bar_row" />
+                    <include
+                        android:id="@+id/filaEstrellas2" layout="@layout/item_rating_bar_row" />
+                    <include
+                        android:id="@+id/filaEstrellas1" layout="@layout/item_rating_bar_row" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

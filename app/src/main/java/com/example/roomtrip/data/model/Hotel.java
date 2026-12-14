@@ -27,7 +27,8 @@ public class Hotel implements Serializable {
     public static final String CAMPO_NUM_VALORACIONES = "numValoraciones";
     public static final String CAMPO_PRECIO = "precio";
     /** Monto mínimo por defecto para el taxi gratis al aeropuerto (RN-005), en soles. */
-    public static final double MONTO_MINIMO_TAXI_POR_DEFECTO = 200.0;
+    /** 0 = el taxi gratuito se ofrece en toda reserva; el administrador del hotel puede fijar un mínimo (RF-AH-10). */
+    public static final double MONTO_MINIMO_TAXI_POR_DEFECTO = 0.0;
 
     @DocumentId
     private String id;

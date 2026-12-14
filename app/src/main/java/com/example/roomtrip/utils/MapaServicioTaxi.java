@@ -117,16 +117,36 @@ public class MapaServicioTaxi {
         if (s.getId() == null || s.getId().equals(lugaresBuscadosDe)) return;
         lugaresBuscadosDe = s.getId();
 
-        MapaHelper.buscarLugar(activity, s.getAeropuerto(), punto -> {
-            puntoAeropuerto = punto;
+        Aeropuertos.Aeropuerto conocido = Aeropuertos.porNombre(s.getAeropuerto());
+        if (s.getUbicacionAeropuerto() != null) {
+            puntoAeropuerto = punto(s.getUbicacionAeropuerto());
             redibujar(true);
-        });
+        } else if (conocido != null) {
+            puntoAeropuerto = new LatLng(conocido.latitud, conocido.longitud);
+            redibujar(true);
+        } else {
+            MapaHelper.buscarLugar(activity, s.getAeropuerto(), punto -> {
+                puntoAeropuerto = punto;
+                redibujar(true);
+            });
+        }
 
+        // El pedido ya trae el punto marcado del hotel; si es antiguo, se busca en la ficha del hotel
+        if (s.getUbicacionHotel() != null) {
+            puntoHotel = punto(s.getUbicacionHotel());
+            redibujar(true);
+            return;
+        }
         if (s.getHotelId() == null) {
             buscarHotelPorNombre(s);
             return;
         }
         hoteles.obtener(s.getHotelId(), hotel -> {
+            if (hotel != null && hotel.getLatitud() != null && hotel.getLongitud() != null) {
+                puntoHotel = new LatLng(hotel.getLatitud(), hotel.getLongitud());
+                redibujar(true);
+                return;
+            }
             String direccion = hotel != null ? hotel.getUbicacion() : null;
             if (direccion == null || direccion.trim().isEmpty()) {
                 buscarHotelPorNombre(s);
@@ -144,6 +164,10 @@ public class MapaServicioTaxi {
             Log.w(TAG, "No se pudo leer el hotel " + s.getHotelId(), e);
             buscarHotelPorNombre(s);
         });
+    }
+
+    private static LatLng punto(@NonNull com.google.firebase.firestore.GeoPoint p) {
+        return new LatLng(p.getLatitude(), p.getLongitude());
     }
 
     private void buscarHotelPorNombre(@NonNull ServicioTaxi s) {

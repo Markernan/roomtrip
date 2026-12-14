@@ -97,6 +97,28 @@
                     android:fontFamily="@font/poppins_regular" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUbicarMapa"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/teal"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:fontFamily="@font/poppins_semibold"
+                android:text="@string/superadmin_hotel_marcar"
+                android:textAllCaps="false" />
+
+            <TextView
+                android:id="@+id/tvUbicacionMarcada"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:fontFamily="@font/poppins_regular"
+                android:text="@string/superadmin_hotel_sin_punto"
+                android:textColor="@color/texto_secundario"
+                android:textSize="12sp" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilTelefonoHotel"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
