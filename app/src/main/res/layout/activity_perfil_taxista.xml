@@ -326,6 +326,15 @@
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="6dp" />
 
+            <TextView
+                android:id="@+id/tvVehiculo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:textColor="@color/texto_principal"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
             <FrameLayout
                 android:id="@+id/btnSubirFotoAuto"
                 android:layout_width="match_parent"
@@ -342,6 +351,7 @@
                     android:contentDescription="@null" />
 
                 <LinearLayout
+                    android:id="@+id/layoutSinFotoAuto"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"

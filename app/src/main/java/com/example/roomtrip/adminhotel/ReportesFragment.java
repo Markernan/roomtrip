@@ -103,6 +103,10 @@ public class ReportesFragment extends Fragment {
         }, this::mostrarError);
         repositorio.obtenerValoraciones(hotelId, lista -> {
             if (binding == null) return;
+            double sumaEstrellas = 0;
+            for (ValoracionHotel v : lista) sumaEstrellas += v.getCalificacion();
+            binding.tvPromedioReporte.setText(lista.isEmpty() ? "Sin valoraciones"
+                    : String.format(java.util.Locale.US, "%.1f ★", sumaEstrellas / lista.size()));
             List<Valoracion> vista = new ArrayList<>();
             for (ValoracionHotel v : lista) {
                 vista.add(v.aVista());

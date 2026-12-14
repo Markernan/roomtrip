@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.roomtrip.push.AvisosPush;
 import com.example.roomtrip.MainActivity;
 import com.example.roomtrip.R;
 import com.example.roomtrip.adminhotel.AdminSession;
@@ -683,6 +684,8 @@ public class LoginActivity extends AppCompatActivity {
             nombre = usuario.getDisplayName() != null ? usuario.getDisplayName() : String.valueOf(usuario.getEmail());
         }
 
+        AvisosPush.registrar(); // token para los avisos con la app cerrada
+
         Intent destino;
         switch (perfil.getRol()) {
             case TAXISTA:
@@ -819,6 +822,7 @@ public class LoginActivity extends AppCompatActivity {
     /** Logout de Firebase (Clase 10: AuthUI.signOut) y limpieza de las sesiones locales. */
     private void cerrarSesionFirebase() {
         SesionFirebase.limpiarSesionesLocales(this);
+        AvisosPush.olvidar();
         AuthUI.getInstance().signOut(this).addOnCompleteListener(tarea -> {
             if (!tarea.isSuccessful()) {
                 Log.w(TAG, "No se pudo cerrar la sesión de Firebase", tarea.getException());

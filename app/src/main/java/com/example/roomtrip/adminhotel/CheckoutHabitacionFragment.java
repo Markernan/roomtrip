@@ -92,7 +92,8 @@ public class CheckoutHabitacionFragment extends Fragment {
         boolean pendiente = r.getEstadoCheckout() == EstadoCheckout.PENDIENTE;
         binding.tvEstadoCheckout.setText(r.getEstadoCheckout() != null ? r.getEstadoCheckout().getEtiqueta()
                 : getString(R.string.checkout_sin_solicitar));
-        binding.tvHoraCheckout.setText(r.getComentario() != null ? r.getComentario() : "");
+        binding.tvHoraCheckout.setText(r.getComentario() != null && !r.getComentario().isEmpty()
+                ? "“" + r.getComentario() + "”" : "");
         binding.tvTotalAcumulado.setText(getString(R.string.superadmin_monto_soles,
                 r.getMontoCobrado() > 0 ? r.getMontoCobrado() : r.getMontoTotal()));
         binding.btnProcesarTransaccion.setEnabled(pendiente);

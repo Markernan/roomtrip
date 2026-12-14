@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:numStars="5"
-            android:rating="4"
+            android:rating="0"
             android:progressTint="@color/amarillo_estrella" />
 
         <EditText
@@ -109,6 +109,8 @@
                 android:fontFamily="@font/poppins_semibold" />
 
             <TextView
+                android:id="@+id/tvCondicionTaxi"
+
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"

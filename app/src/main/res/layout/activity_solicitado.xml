@@ -103,14 +103,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <!-- Botón de prueba: simula la llegada de un pedido nuevo (aún no hay backend) -->
-        <Button
-            android:id="@+id/btnSimularPedido"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/solicitado_simular_pedido"
-            android:textSize="13sp"
-            style="@style/Boton.Outline" />
+
 
     </LinearLayout>
 

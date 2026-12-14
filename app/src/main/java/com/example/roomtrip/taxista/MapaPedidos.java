@@ -111,11 +111,19 @@ class MapaPedidos {
     }
 
     private void buscarRecojo(@NonNull ServicioTaxi p) {
+        if (p.getUbicacionHotel() != null) {
+            ubicar(p, new LatLng(p.getUbicacionHotel().getLatitude(), p.getUbicacionHotel().getLongitude()));
+            return;
+        }
         if (p.getHotelId() == null) {
             buscarPorTexto(p, p.getHotelNombre());
             return;
         }
         hoteles.obtener(p.getHotelId(), hotel -> {
+            if (hotel != null && hotel.getLatitud() != null && hotel.getLongitud() != null) {
+                ubicar(p, new LatLng(hotel.getLatitud(), hotel.getLongitud()));
+                return;
+            }
             String direccion = hotel != null ? hotel.getUbicacion() : null;
             boolean hayDireccion = direccion != null && !direccion.trim().isEmpty();
             buscarPorTexto(p, hayDireccion ? direccion : p.getHotelNombre());
@@ -126,15 +134,17 @@ class MapaPedidos {
     }
 
     private void buscarPorTexto(@NonNull ServicioTaxi p, @Nullable String texto) {
-        MapaHelper.buscarLugar(activity, texto, punto -> {
-            buscando.remove(p.getId());
-            if (punto == null) return;
-            puntos.put(p.getId(), punto);
-            if (sigueDisponible(p.getId())) {
-                ponerMarcador(p);
-                encuadrar();
-            }
-        });
+        MapaHelper.buscarLugar(activity, texto, punto -> ubicar(p, punto));
+    }
+
+    private void ubicar(@NonNull ServicioTaxi p, @Nullable LatLng punto) {
+        buscando.remove(p.getId());
+        if (punto == null) return;
+        puntos.put(p.getId(), punto);
+        if (sigueDisponible(p.getId())) {
+            ponerMarcador(p);
+            encuadrar();
+        }
     }
 
     private boolean sigueDisponible(@NonNull String id) {

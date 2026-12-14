@@ -53,9 +53,6 @@
                 android:text="Hotel La Dolce Vita"
                 android:textColor="@color/texto_principal" android:textSize="14sp"
                 android:fontFamily="@font/poppins_semibold" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="08:36 AM" android:textColor="@color/texto_secundario" android:textSize="12sp"
-                android:fontFamily="@font/poppins_regular" />
         </LinearLayout>
 
         <LinearLayout
@@ -72,9 +69,6 @@
                 android:text="Aeropuerto Jorge Chávez"
                 android:textColor="@color/texto_principal" android:textSize="14sp"
                 android:fontFamily="@font/poppins_semibold" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="09:10 AM" android:textColor="@color/texto_secundario" android:textSize="12sp"
-                android:fontFamily="@font/poppins_regular" />
         </LinearLayout>
 
         <View android:layout_width="match_parent" android:layout_height="1dp"

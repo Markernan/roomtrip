@@ -497,13 +497,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ocupación"
+                            android:text="Reservas activas"
                             android:textSize="11sp"
                             android:textColor="@color/texto_secundario" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="8/12"
+                            android:id="@+id/tvReservasActivas"
+                            android:text="–"
                             android:textSize="18sp"
                             android:fontFamily="@font/poppins_bold"
                             android:textColor="@color/texto_principal" />
@@ -525,13 +526,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Mensajes"
+                            android:text="Por cobrar"
                             android:textSize="11sp"
                             android:textColor="@color/texto_secundario" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="5"
+                            android:id="@+id/tvCheckoutsGlobal"
+                            android:text="–"
                             android:textSize="18sp"
                             android:fontFamily="@font/poppins_bold"
                             android:textColor="@color/texto_principal" />
@@ -559,7 +561,8 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="S/12,450"
+                            android:id="@+id/tvIngresosGlobal"
+                            android:text="–"
                             android:textSize="16sp"
                             android:fontFamily="@font/poppins_bold"
                             android:textColor="@color/texto_principal" />

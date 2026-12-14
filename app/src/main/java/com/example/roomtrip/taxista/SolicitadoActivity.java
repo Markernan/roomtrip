@@ -99,7 +99,6 @@ public class SolicitadoActivity extends AppCompatActivity {
         binding.tvSinPedidos.setVisibility(View.VISIBLE);
 
         // Crea un pedido de prueba en Firestore: aparece en la lista por el listener, como uno real
-        binding.btnSimularPedido.setOnClickListener(v -> simularPedido());
     }
 
     @Override
@@ -170,20 +169,6 @@ public class SolicitadoActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
         binding.tvSinPedidos.setVisibility(pedidos.isEmpty() ? View.VISIBLE : View.GONE);
         mapa.mostrar(pedidos);
-    }
-
-    private void simularPedido() {
-        List<ServicioTaxi> ejemplos = MockData.getPedidosTaxiEjemplo();
-        ServicioTaxi pedido = ejemplos.get(new Random().nextInt(ejemplos.size()));
-        binding.btnSimularPedido.setEnabled(false);
-        repositorio.crearPedido(pedido, id -> {
-            binding.btnSimularPedido.setEnabled(true);
-            Toast.makeText(this, R.string.toast_taxista_pedido_simulado, Toast.LENGTH_SHORT).show();
-        }, e -> {
-            binding.btnSimularPedido.setEnabled(true);
-            Log.e(TAG, "No se pudo crear el pedido de prueba", e);
-            mostrarError(e);
-        });
     }
 
     private void recuperarServicioEnCurso() {

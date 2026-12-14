@@ -282,13 +282,11 @@ service cloud.firestore {
                 || resource.data.get('taxistaId', null) == request.auth.uid));
 
       // El cliente crea su pedido al pedir el taxi en el checkout, con una reserva suya.
-      // El taxista habilitado puede crear pedidos de prueba sin cliente ("Simular nuevo pedido")
       allow create: if autenticado()
         && request.resource.data.estado == 'SOLICITADO'
         && request.resource.data.get('taxistaId', null) == null
-        && ((request.resource.data.get('clienteId', null) == request.auth.uid
-              && reserva(request.resource.data.reservaId).clienteId == request.auth.uid)
-            || (esTaxistaHabilitado() && request.resource.data.get('clienteId', null) == null));
+        && request.resource.data.get('clienteId', null) == request.auth.uid
+        && reserva(request.resource.data.reservaId).clienteId == request.auth.uid;
 
       // Aceptar un pedido libre: SOLICITADO → ASIGNADO a nombre de quien lo acepta (exclusividad)
       allow update: if esTaxistaHabilitado()

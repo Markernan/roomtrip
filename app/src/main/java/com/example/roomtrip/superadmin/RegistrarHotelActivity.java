@@ -1,5 +1,7 @@
 package com.example.roomtrip.superadmin;
 
+import com.example.roomtrip.adminhotel.SelectorUbicacionHotel;
+import com.google.android.gms.maps.model.LatLng;
 import android.util.Log;
 import android.util.Patterns;
 import com.example.roomtrip.data.firebase.HotelRepository;
@@ -35,9 +37,19 @@ public class RegistrarHotelActivity extends AppCompatActivity {
 
         // Acción Guardar
         binding.btnRegistrarHotel.setOnClickListener(v -> validarYRegistrar());
+        binding.btnUbicarMapa.setOnClickListener(v -> SelectorUbicacionHotel.mostrar(this, punto,
+                texto(binding.etDireccionHotel.getText()), (elegido, direccionMapa) -> {
+                    punto = elegido;
+                    if (direccionMapa != null) binding.etDireccionHotel.setText(direccionMapa);
+                    binding.tvUbicacionMarcada.setText(getString(R.string.superadmin_hotel_punto,
+                            elegido.latitude, elegido.longitude));
+                }));
 
         setupBottomNavigation();
     }
+
+    /** Punto marcado en el mapa para el hotel. */
+    private LatLng punto;
 
     private void validarYRegistrar() {
         String nombre = texto(binding.etNombreHotel.getText());
@@ -56,7 +68,15 @@ public class RegistrarHotelActivity extends AppCompatActivity {
             return;
         }
 
+        // El punto exacto es el recojo que verá el taxista: sin él no se registra
+        if (punto == null) {
+            Toast.makeText(this, R.string.superadmin_hotel_falta_punto, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         Hotel hotel = new Hotel();
+        hotel.setLatitud(punto.latitude);
+        hotel.setLongitud(punto.longitude);
         hotel.setNombre(nombre);
         hotel.setUbicacion(direccion);
         hotel.setContacto(telefono);

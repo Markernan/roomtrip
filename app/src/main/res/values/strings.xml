@@ -149,6 +149,7 @@
     <!-- valoraciones -->
     <string name="valoraciones_atras">Atrás</string>
     <string name="valoraciones_valoraciones">Valoraciones</string>
+    <string name="valoraciones_basado_en">Basado en %1$d valoraciones</string>
     <string name="valoraciones_n4_6">4.6</string>
     <string name="valoraciones_texto">★★★★★</string>
     <string name="valoraciones_basado_en_48_valoraciones">Basado en 48 valoraciones</string>
@@ -232,7 +233,6 @@
     <!-- Taxista: storage local y notificaciones (Lab 5) -->
     <string name="solicitado_disponible">Disponible para recibir pedidos</string>
     <string name="solicitado_estado_no_disponible">No disponible</string>
-    <string name="solicitado_simular_pedido">Simular nuevo pedido</string>
     <string name="en_camino_iniciar_ruta">Iniciar ruta al hotel</string>
     <string name="toast_taxista_permiso_notificaciones">Sin permiso no recibirás avisos de pedidos</string>
     <string name="toast_taxista_activar_disponible">Activa \"Disponible\" para recibir y aceptar pedidos</string>
@@ -452,6 +452,12 @@
     <string name="cliente_servicio_precio">S/ %1$.2f</string>
     <string name="cliente_servicio_gratis">Gratis</string>
     <string name="cliente_servicio_taxi">Taxi al aeropuerto</string>
+    <string name="superadmin_hotel_marcar">Marcar el hotel en el mapa</string>
+    <string name="superadmin_hotel_sin_punto">Obligatorio: toca el mapa en el punto exacto del hotel.</string>
+    <string name="superadmin_hotel_punto">Ubicación marcada: %1$.5f, %2$.5f</string>
+    <string name="superadmin_hotel_falta_punto">Marca el hotel en el mapa antes de registrarlo.</string>
+    <string name="cliente_servicio_taxi_siempre">Traslado gratuito incluido con tu reserva</string>
+    <string name="cliente_checkout_taxi_incluido">Tu reserva incluye el traslado al aeropuerto.</string>
     <string name="cliente_servicio_taxi_detalle">Gratis si tu reserva suma S/ %1$.2f o más</string>
     <string name="cliente_sin_opiniones">Este hotel todavía no tiene opiniones</string>
     <string name="detalle_calificacion_general_valor">%1$.1f</string>

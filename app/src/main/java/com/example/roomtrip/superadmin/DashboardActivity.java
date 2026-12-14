@@ -99,6 +99,22 @@ public class DashboardActivity extends AppCompatActivity {
 
     /** Panel de control con datos reales de Firestore: hoteles, activos, usuarios y taxistas por aprobar. */
     private void cargarResumen() {
+        new com.example.roomtrip.data.firebase.ReservaRepository().obtenerTodas(reservas -> {
+            int activas = 0;
+            int pendientesCheckout = 0;
+            double ingresos = 0;
+            for (com.example.roomtrip.data.model.Reserva r : reservas) {
+                if (r.getEstado() == com.example.roomtrip.data.model.EstadoReserva.CONFIRMADA
+                        || r.getEstado() == com.example.roomtrip.data.model.EstadoReserva.EN_CURSO) activas++;
+                if (r.getEstadoCheckout() == com.example.roomtrip.data.model.EstadoCheckout.PENDIENTE) pendientesCheckout++;
+                ingresos += r.getMontoCobrado();
+            }
+            ((TextView) findViewById(R.id.tvReservasActivas)).setText(String.valueOf(activas));
+            ((TextView) findViewById(R.id.tvCheckoutsGlobal)).setText(String.valueOf(pendientesCheckout));
+            ((TextView) findViewById(R.id.tvIngresosGlobal)).setText(
+                    String.format(java.util.Locale.US, "S/%,.0f", ingresos));
+        }, this::mostrarError);
+
         new HotelRepository().obtenerTodos(hoteles -> {
             int activos = 0;
             for (Hotel h : hoteles) if (h.getEstado() != null && h.getEstado().esActivo()) activos++;

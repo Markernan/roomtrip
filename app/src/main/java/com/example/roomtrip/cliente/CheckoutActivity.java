@@ -1,5 +1,8 @@
 package com.example.roomtrip.cliente;
 
+import com.example.roomtrip.utils.Aeropuertos;
+import com.google.firebase.firestore.GeoPoint;
+import java.util.Arrays;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -69,7 +72,7 @@ public class CheckoutActivity extends AppCompatActivity {
 
         ArrayAdapter<String> aeropuertos = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item,
-                getResources().getStringArray(R.array.cliente_aeropuertos));
+                Aeropuertos.nombres());
         binding.spinnerAeropuerto.setAdapter(aeropuertos);
 
         binding.btnSolicitarTaxi.setOnClickListener(v -> solicitarTaxi());
@@ -111,6 +114,12 @@ public class CheckoutActivity extends AppCompatActivity {
         // RN-005 / RF-AH-10: el hotel define el monto mínimo para el taxi gratis
         double minimo = hotel != null ? hotel.getMontoMinimoTaxi() : Hotel.MONTO_MINIMO_TAXI_POR_DEFECTO;
         boolean califica = reserva.calificaParaTaxi(minimo) && !reserva.isTaxiSolicitado();
+        if (minimo <= 0) binding.tvCondicionTaxi.setText(R.string.cliente_checkout_taxi_incluido);
+        // Destino sugerido: el aeropuerto más cercano al hotel (el cliente puede cambiarlo)
+        if (hotel != null) {
+            String sugerido = Aeropuertos.masCercano(hotel.getLatitud(), hotel.getLongitud()).nombre;
+            binding.spinnerAeropuerto.setSelection(Arrays.asList(Aeropuertos.nombres()).indexOf(sugerido));
+        }
         binding.cajaTaxiGratis.setVisibility(califica ? View.VISIBLE : View.GONE);
         habilitarBotones(true);
     }
@@ -180,6 +189,15 @@ public class CheckoutActivity extends AppCompatActivity {
         ServicioTaxi pedido = ServicioTaxi.nuevaSolicitud(uid, nombreCliente, CALIFICACION_CLIENTE_INICIAL,
                 reserva.getHotelId(), reserva.getHotelNombre(), aeropuerto, MINUTOS_AL_ENCUENTRO_ESTIMADOS);
         pedido.setReservaId(reservaId);
+        // Recojo y destino exactos, para que los mapas no tengan que adivinarlos por el nombre
+        if (hotel != null) {
+            pedido.setHotelDireccion(hotel.getUbicacion());
+            if (hotel.getLatitud() != null && hotel.getLongitud() != null) {
+                pedido.setUbicacionHotel(new GeoPoint(hotel.getLatitud(), hotel.getLongitud()));
+            }
+        }
+        Aeropuertos.Aeropuerto destino = Aeropuertos.porNombre(aeropuerto);
+        if (destino != null) pedido.setUbicacionAeropuerto(new GeoPoint(destino.latitud, destino.longitud));
 
         new ServicioTaxiRepository().crearPedido(pedido, servicioId -> {
             RegistroEventos.registrar(RegistroEventos.SERVICIO_TAXI_SOLICITADO, RolUsuario.CLIENTE,

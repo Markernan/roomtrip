@@ -45,6 +45,7 @@ public class ValoracionesFragment extends Fragment {
             List<Valoracion> vista = new ArrayList<>();
             for (ValoracionHotel v : lista) vista.add(v.aVista());
             binding.rvValoraciones.setAdapter(new ValoracionAdapter(vista));
+            mostrarResumen(lista);
             if (vista.isEmpty()) {
                 Toast.makeText(requireContext(), R.string.valoraciones_vacio, Toast.LENGTH_SHORT).show();
             }
@@ -52,6 +53,29 @@ public class ValoracionesFragment extends Fragment {
             Log.e("ValoracionesFragment", "No se pudieron leer las valoraciones", e);
             if (isAdded()) Toast.makeText(requireContext(), ErroresFirebase.mensaje(requireContext(), e), Toast.LENGTH_LONG).show();
         });
+    }
+
+    /** Promedio, estrellas y distribución calculados con las valoraciones reales del hotel. */
+    private void mostrarResumen(List<ValoracionHotel> lista) {
+        int[] porEstrella = new int[6];
+        double suma = 0;
+        for (ValoracionHotel v : lista) {
+            suma += v.getCalificacion();
+            porEstrella[(int) Math.max(1, Math.min(5, Math.round(v.getCalificacion())))]++;
+        }
+        double promedio = lista.isEmpty() ? 0 : suma / lista.size();
+        int llenas = (int) Math.round(promedio);
+        binding.tvPromedio.setText(lista.isEmpty() ? "—" : String.format(java.util.Locale.US, "%.1f", promedio));
+        binding.tvEstrellas.setText("★★★★★".substring(0, llenas) + "☆☆☆☆☆".substring(llenas));
+        binding.tvBasadoEn.setText(getString(R.string.valoraciones_basado_en, lista.size()));
+        com.example.roomtrip.databinding.ItemRatingBarRowBinding[] filas = {binding.filaEstrellas1,
+                binding.filaEstrellas2, binding.filaEstrellas3, binding.filaEstrellas4, binding.filaEstrellas5};
+        for (int e = 1; e <= 5; e++) {
+            filas[e - 1].tvStarLabel.setText(e + "★");
+            filas[e - 1].progressStar.setMax(Math.max(1, lista.size()));
+            filas[e - 1].progressStar.setProgress(porEstrella[e]);
+            filas[e - 1].tvStarCount.setText(String.valueOf(porEstrella[e]));
+        }
     }
 
     @Override
