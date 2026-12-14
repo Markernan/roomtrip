@@ -1,6 +1,7 @@
 package com.example.roomtrip.taxista;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -236,6 +237,19 @@ public class SolicitadoActivity extends AppCompatActivity {
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
         finish();
+    }
+
+    /**
+     * Vuelve a "Buscando pasajeros" dejando la pila limpia. Las pantallas del servicio se cierran solas
+     * cuando el servicio deja de estar en curso (lo cancela el cliente, o se finaliza desde otro
+     * dispositivo); como esta pantalla se finaliza al redirigir, un {@code finish()} a secas las dejaría
+     * sin nada debajo y cerraría la app entera.
+     */
+    public static void volverABuscarPasajeros(Activity origen) {
+        Intent intent = new Intent(origen, SolicitadoActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        origen.startActivity(intent);
+        origen.finish();
     }
 
     private void mostrarError(Exception e) {

@@ -1,6 +1,7 @@
 package com.example.roomtrip.superadmin;
 
 import android.app.DatePickerDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -56,6 +57,8 @@ public class ReportesActivity extends AppCompatActivity {
     private final List<Hotel> allHoteles = new ArrayList<>();
     private final List<Reserva> allReservas = new ArrayList<>();
     private final List<Hotel> hotelesFiltrados = new ArrayList<>();
+    // Total global de ingresos del periodo: lo usa tambien el PDF para calcular los porcentajes
+    private double totalIngresosGlobalActual = 0.0;
 
     private String periodoActual = "ESTE_MES";
     private LocalDate fechaPersonalizada = null;
@@ -270,6 +273,7 @@ public class ReportesActivity extends AppCompatActivity {
         Hotel hotelTop = (!allHoteles.isEmpty() && allHoteles.get(0).getMontoReporte() > 0) ? allHoteles.get(0) : null;
         double maxMonto = hotelTop != null ? hotelTop.getMontoReporte() : 0.0;
 
+        totalIngresosGlobalActual = totalIngresosGlobal;
         tvIngresosGlobal.setText(String.format(Locale.US, "S/ %.2f", totalIngresosGlobal));
         tvReservasGlobal.setText(String.valueOf(totalReservasGlobal));
         tvHotelTopGlobal.setText(hotelTop != null ? hotelTop.getNombre() : "Ninguno");
@@ -319,6 +323,13 @@ public class ReportesActivity extends AppCompatActivity {
         canvas.drawText("Período: " + obtenerTextoPeriodo() + "  |  Generado: " + fechaGen, 40, y, subPaint);
         y += 20;
 
+        // Si hay una búsqueda activa la tabla no trae todos los hoteles: se avisa en el propio reporte
+        if (!queryBusqueda.isEmpty()) {
+            canvas.drawText("Tabla filtrada por la búsqueda \"" + queryBusqueda
+                    + "\". El resumen de arriba es global.", 40, y, subPaint);
+            y += 20;
+        }
+
         canvas.drawLine(40, y, 555, y, linePaint);
         y += 25;
 
@@ -361,10 +372,9 @@ public class ReportesActivity extends AppCompatActivity {
         rowText.setColor(Color.parseColor("#1C1B1F"));
         rowText.setTextSize(10);
 
-        double totalGlobalIngresos = 0;
-        for (Hotel h : hotelesFiltrados) {
-            totalGlobalIngresos += h.getMontoReporte();
-        }
+        // El porcentaje se calcula sobre el total global, el mismo que imprime el resumen de arriba.
+        // Si se calculara sobre los hoteles filtrados, la tabla sumaría 100 % de una cifra distinta
+        double totalGlobalIngresos = totalIngresosGlobalActual;
 
         for (Hotel h : hotelesFiltrados) {
             if (y > 780) {
@@ -390,25 +400,33 @@ public class ReportesActivity extends AppCompatActivity {
 
         File pdfFile = new File(getCacheDir(), "reporte_global_roomtrip.pdf");
         try {
-            FileOutputStream fos = new FileOutputStream(pdfFile);
-            document.writeTo(fos);
+            // try-with-resources: el archivo se cierra aunque writeTo falle (por ejemplo, sin espacio)
+            try (FileOutputStream fos = new FileOutputStream(pdfFile)) {
+                document.writeTo(fos);
+            }
+        } catch (Exception e) {
+            Log.e("ReportesActivity", "Error al generar el PDF", e);
+            Toast.makeText(this, R.string.superadmin_pdf_error, Toast.LENGTH_LONG).show();
+            return;
+        } finally {
             document.close();
-            fos.close();
+        }
 
+        // Desde Android 11 resolveActivity() devuelve null aunque haya visor instalado, salvo que el
+        // manifiesto declare <queries>. Por eso se intenta abrir y se atrapa el fallo (minSdk de la app: 34)
+        try {
             Uri pdfUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pdfFile);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(pdfUri, "application/pdf");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            if (intent.resolveActivity(getPackageManager()) != null) {
-                startActivity(intent);
-                Toast.makeText(this, "PDF generado y abierto con éxito", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, "PDF guardado en caché, pero no se encontró visor de PDF", Toast.LENGTH_LONG).show();
-            }
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Log.w("ReportesActivity", "No hay ninguna app que abra PDF", e);
+            Toast.makeText(this, R.string.superadmin_pdf_sin_visor, Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Log.e("ReportesActivity", "Error al generar o abrir PDF", e);
-            Toast.makeText(this, "Error al generar PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            // getUriForFile lanza IllegalArgumentException si res/xml/file_paths.xml no cubre la ruta
+            Log.e("ReportesActivity", "No se pudo compartir el PDF generado", e);
+            Toast.makeText(this, R.string.superadmin_pdf_error, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -434,6 +452,8 @@ public class ReportesActivity extends AppCompatActivity {
                 startActivity(new Intent(this, UsuariosActivity.class));
                 return true;
             } else if (id == R.id.nav_auditoria) {
+                startActivity(new Intent(this, AuditoriaActivity.class));
+                finish();
                 return true;
             }
             return false;

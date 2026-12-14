@@ -102,8 +102,6 @@
                 app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- Botón de prueba: simula la llegada de un pedido nuevo (aún no hay backend) -->
-
 
     </LinearLayout>
 

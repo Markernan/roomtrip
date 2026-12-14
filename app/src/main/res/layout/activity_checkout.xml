@@ -75,6 +75,15 @@
             android:rating="0"
             android:progressTint="@color/amarillo_estrella" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Observaciones Obligatorias (*)"
+            android:textColor="@color/texto_principal"
+            android:textSize="13sp"
+            android:fontFamily="@font/poppins_semibold" />
+
         <EditText
             android:id="@+id/etObservaciones"
             android:layout_width="match_parent"

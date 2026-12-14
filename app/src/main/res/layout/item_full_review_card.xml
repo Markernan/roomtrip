@@ -64,6 +64,16 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Cabecera: el comentario empieza bajo lo que acabe más abajo, el avatar o el
+             bloque de nombre + habitación/fecha. Sin esto el comentario se montaba
+             encima de la línea de la habitación cuando esta ocupaba más que el avatar -->
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barreraCabeceraOpinion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvAvatarInitials,tvReviewMeta" />
+
         <!-- Comentario de la reseña -->
         <TextView
             android:id="@+id/tvCommentText"
@@ -75,7 +85,7 @@
             android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvAvatarInitials" />
+            app:layout_constraintTop_toBottomOf="@id/barreraCabeceraOpinion" />
 
         <!-- Tag de 'Respondido por el hotel' -->
         <TextView
