@@ -99,11 +99,15 @@ service cloud.firestore {
         && request.resource.data.estado == 'ACTIVO'
         && request.resource.data.get('hotelId', null) == null;
 
-      // Taxista: solicitud de habilitación (PENDIENTE) o taxista sincronizado desde la API web externa (APROBADO)
+      // Taxista: solicitud de habilitación, queda PENDIENTE hasta que el Superadmin la apruebe.
+      // Nunca se acepta un 'APROBADO' escrito desde el teléfono: estas reglas no pueden consultar al
+      // portal web, así que cualquiera podría declararse taxista aprobado desde un cliente modificado
+      // y aceptar pedidos reales. La aprobación del portal se comprueba con la API en cada inicio de
+      // sesión (LoginActivity.verificarTaxistaEnApi); la de la app la escribe solo el Superadmin.
       allow create: if esElMismo(uid)
         && request.resource.data.rol == 'TAXISTA'
         && request.resource.data.estado == 'ACTIVO'
-        && (request.resource.data.estadoAprobacion == 'PENDIENTE' || request.resource.data.estadoAprobacion == 'APROBADO')
+        && request.resource.data.estadoAprobacion == 'PENDIENTE'
         && request.resource.data.get('hotelId', null) == null;
 
       // Administrador de hotel: solo con una invitación del Superadmin para su correo verificado,
