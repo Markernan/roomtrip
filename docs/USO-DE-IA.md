@@ -1,6 +1,4 @@
-# Anexo: tareas de RoomTrip asistidas por IA
-
-**Herramienta:** Claude Code (Anthropic). Especificación técnica de las tareas trabajadas con su apoyo.
+# Anexo: PROMPTS
 
 ## 1. Requerimientos y arquitectura
 
