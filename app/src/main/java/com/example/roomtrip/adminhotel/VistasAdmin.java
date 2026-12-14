@@ -10,6 +10,7 @@ import com.example.roomtrip.data.model.Notificacion;
 import com.example.roomtrip.data.model.Reserva;
 import com.example.roomtrip.data.model.ServicioTaxi;
 import com.example.roomtrip.data.model.Traslado;
+import com.example.roomtrip.utils.Fechas;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -33,7 +34,7 @@ public final class VistasAdmin {
         EstadoCheckout estado = r.getEstadoCheckout() != null ? r.getEstadoCheckout() : EstadoCheckout.PENDIENTE;
         double monto = r.getMontoCobrado() > 0 ? r.getMontoCobrado() : r.getMontoTotal();
         Checkout c = new Checkout(r.getClienteNombre(), r.getHabitacionTipo(),
-                r.getFechaCheckout() != null ? hora(r.getFechaCheckout()) : r.getFechaSalida(), estado, monto);
+                r.getFechaCheckout() != null ? hora(r.getFechaCheckout()) : Fechas.corta(r.getFechaSalida()), estado, monto);
         c.setReservaId(r.getId());
         return c;
     }
@@ -41,7 +42,7 @@ public final class VistasAdmin {
     /** Un chat por reserva activa (RN-006). */
     public static Chat chat(Context context, Reserva r) {
         Chat c = new Chat(r.getClienteNombre(), r.getHabitacionTipo(),
-                context.getString(R.string.chats_abrir_conversacion, r.getFechaEntrada(), r.getFechaSalida()), "", 0);
+                context.getString(R.string.chats_abrir_conversacion, Fechas.corta(r.getFechaEntrada()), Fechas.corta(r.getFechaSalida())), "", 0);
         c.setReservaId(r.getId());
         return c;
     }
@@ -55,7 +56,7 @@ public final class VistasAdmin {
         }
         return new Notificacion(context.getString(R.string.notif_admin_reserva_titulo),
                 context.getString(R.string.notif_admin_reserva_texto, r.getClienteNombre(), r.getHabitacionTipo(),
-                        r.getFechaEntrada(), r.getFechaSalida()),
+                        Fechas.corta(r.getFechaEntrada()), Fechas.corta(r.getFechaSalida())),
                 hora(r.getFechaCreacion()), Notificacion.TipoNotificacion.RESERVA, r.getEstadoCheckout() != null);
     }
 

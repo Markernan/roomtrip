@@ -14,16 +14,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.roomtrip.R;
 import com.example.roomtrip.data.model.EstadoCheckout;
 import com.example.roomtrip.data.model.Reserva;
+import com.example.roomtrip.utils.Fechas;
 import com.example.roomtrip.utils.ImagenesHotel;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /** Reservas del cliente (Lab 6: documentos de la colección reservas). */
 public class ReservaAdapter extends RecyclerView.Adapter<ReservaAdapter.ReservaViewHolder> {
-
-    private static final DateTimeFormatter FORMATO_CORTO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public interface OnAccionReservaListener {
         void onAccion(Reserva reserva);
@@ -60,7 +58,8 @@ public class ReservaAdapter extends RecyclerView.Adapter<ReservaAdapter.ReservaV
         holder.tvNombreHotelReserva.setText(reserva.getHotelNombre());
         String estado = reserva.getEstado() != null ? reserva.getEstado().getEtiqueta() : "";
         holder.tvUbicacionReserva.setText(context.getString(R.string.cliente_reserva_resumen,
-                reserva.getHabitacionTipo(), reserva.getFechaEntrada(), reserva.getFechaSalida(), estado));
+                reserva.getHabitacionTipo(), Fechas.corta(reserva.getFechaEntrada()),
+                Fechas.corta(reserva.getFechaSalida()), estado));
         holder.ivFotoReserva.setImageResource(ImagenesHotel.recurso(reserva.getHotelImagen()));
 
         // RN-006: el chat solo existe con la reserva activa
@@ -84,23 +83,13 @@ public class ReservaAdapter extends RecyclerView.Adapter<ReservaAdapter.ReservaV
             // Un botón apagado y sin explicación parece roto: si la estadía aún no ha
             // empezado se dice desde cuándo podrá hacerse el checkout (RN: no antes de la entrada)
             boolean disponible = reserva.puedeHacerCheckout(LocalDate.now());
-            String entrada = fechaCorta(reserva.getFechaEntrada());
-            holder.btnHacerCheckout.setText(disponible || entrada.isEmpty()
+            String entrada = Fechas.cortaONull(reserva.getFechaEntrada());
+            holder.btnHacerCheckout.setText(disponible || entrada == null
                     ? context.getString(R.string.cliente_hacer_checkout)
                     : context.getString(R.string.cliente_checkout_desde, entrada));
             holder.btnHacerCheckout.setEnabled(disponible);
         }
         holder.btnHacerCheckout.setOnClickListener(v -> listenerCheckout.onAccion(reserva));
-    }
-
-    /** La fecha de entrada se guarda en ISO (2026-12-14); al cliente se le enseña dd/MM/yyyy. */
-    private static String fechaCorta(String iso) {
-        if (iso == null) return "";
-        try {
-            return LocalDate.parse(iso).format(FORMATO_CORTO);
-        } catch (RuntimeException e) {
-            return "";
-        }
     }
 
     @Override

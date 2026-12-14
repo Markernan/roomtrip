@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.example.roomtrip.R;
+import com.example.roomtrip.utils.Fechas;
 import com.example.roomtrip.data.firebase.ReservaRepository;
 import com.example.roomtrip.data.model.CobroAdicional;
 import com.example.roomtrip.data.model.EstadoCheckout;
@@ -79,7 +80,7 @@ public class CheckoutHabitacionFragment extends Fragment {
     private void mostrar(Reserva r) {
         binding.tvGuestName.setText(r.getClienteNombre());
         binding.tvRoomNumber.setText(getString(R.string.checkout_hab_checkout_habitacion_con_numero, r.getHabitacionTipo()));
-        binding.tvFechasEstadia.setText(getString(R.string.checkout_fechas_estadia, r.getFechaEntrada(), r.getFechaSalida()));
+        binding.tvFechasEstadia.setText(getString(R.string.checkout_fechas_estadia, Fechas.corta(r.getFechaEntrada()), Fechas.corta(r.getFechaSalida())));
         binding.tvConceptoAlojamiento.setText(getResources().getQuantityString(
                 R.plurals.checkout_alojamiento_noches, r.getNoches(), r.getNoches()));
         binding.tvMontoAlojamiento.setText(getString(R.string.superadmin_monto_soles, r.getMontoTotal()));
