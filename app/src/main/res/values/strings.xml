@@ -474,6 +474,7 @@
     <string name="cliente_sin_reservas">Aún no tienes reservas</string>
     <string name="cliente_reserva_resumen">%1$s · %2$s al %3$s · %4$s</string>
     <string name="cliente_hacer_checkout">Hacer checkout</string>
+    <string name="cliente_checkout_desde">Checkout desde el %1$s</string>
     <string name="cliente_checkout_enviado">Checkout enviado</string>
     <string name="cliente_reserva_finalizada">Finalizada</string>
     <string name="cliente_ver_taxi">Ver mi taxi</string>

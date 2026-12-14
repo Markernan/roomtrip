@@ -28,17 +28,21 @@
             android:orientation="vertical">
             <TextView
                 android:id="@+id/tvNombreHotelReserva"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="Hotel Larco Suites"
                 android:textColor="@color/texto_principal"
                 android:textSize="16sp"
                 android:fontFamily="@font/poppins_semibold" />
             <TextView
                 android:id="@+id/tvUbicacionReserva"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:text="Lima, Perú · 4.5 estrellas"
                 android:textColor="@color/texto_secundario"
                 android:textSize="12sp"
