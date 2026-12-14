@@ -246,6 +246,17 @@ public class SolicitadoActivity extends AppCompatActivity {
      * sin nada debajo y cerraría la app entera.
      */
     public static void volverABuscarPasajeros(Activity origen) {
+        // Al aceptar un pedido el taxista queda "no disponible", y hasta ahora eso solo se
+        // deshacía al validar el QR (EscaneoActivity). Cualquier otro final —el servicio deja de
+        // estar asignado, lo finaliza otro dispositivo— lo dejaba apagado para siempre, y
+        // EN_SERVICIO en el portal web, sin aviso: no volvía a recibir pedidos. Este es el único
+        // camino de vuelta desde un viaje, así que aquí se recupera la disponibilidad.
+        SesionTaxistaManager sesion = new SesionTaxistaManager(origen);
+        if (!sesion.isDisponible()) {
+            sesion.setDisponible(true);
+            SincronizadorDisponibilidad.enviar(origen, TaxistaApi.DISPONIBLE);
+        }
+
         Intent intent = new Intent(origen, SolicitadoActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         origen.startActivity(intent);
