@@ -87,9 +87,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/barreraCabeceraOpinion" />
 
-        <!-- Tag de 'Respondido por el hotel' -->
+        <!-- Tag de 'Respondido por el hotel'. Oculto: todavía no existe la respuesta del
+             hotel (ValoracionHotel no la guarda y ninguna pantalla la escribe), así que
+             visible mentía: salía en todas las opiniones. Al añadir la función, mostrarlo
+             desde el código solo cuando la valoración tenga respuesta -->
         <TextView
             android:id="@+id/tvRespondedTag"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
