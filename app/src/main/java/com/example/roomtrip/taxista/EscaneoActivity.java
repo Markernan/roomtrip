@@ -121,8 +121,10 @@ public class EscaneoActivity extends AppCompatActivity {
             new SesionTaxistaManager(this).setDisponible(true);
             SincronizadorDisponibilidad.enviar(this, TaxistaApi.DISPONIBLE);
 
+            // CLEAR_TASK: si no, EnTrasladoActivity se queda debajo con el servicio ya finalizado y,
+            // al volver atrás desde "Buscando pasajeros", reaparece y cierra la app al no encontrarlo
             Intent intent = new Intent(EscaneoActivity.this, FinalizadoActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         }, e -> {

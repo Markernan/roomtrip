@@ -27,6 +27,7 @@ public class EnTrasladoActivity extends AppCompatActivity {
     private ListenerRegistration registroServicio;
     private MapaTaxista mapa;
     private String uid;
+    private boolean saliendo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,8 +58,10 @@ public class EnTrasladoActivity extends AppCompatActivity {
         if (uid == null) return;
         // Si el servicio se finaliza (QR validado), el listener devuelve null y se cierra esta pantalla
         registroServicio = repositorio.escucharServicioEnCurso(uid, servicio -> {
-            if (servicio == null) {
-                finish();
+            if (servicio == null) {   // se finalizó o ya no está asignado a este taxista
+                if (saliendo) return;
+                saliendo = true;
+                SolicitadoActivity.volverABuscarPasajeros(this);
                 return;
             }
             mapa.mostrar(servicio);

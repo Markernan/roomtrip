@@ -67,7 +67,7 @@ public class EnCaminoActivity extends AppCompatActivity {
             if (saliendo) return;
             if (s == null) {          // se finalizó o ya no está asignado a este taxista
                 saliendo = true;
-                finish();
+                SolicitadoActivity.volverABuscarPasajeros(this);
                 return;
             }
             servicio = s;
