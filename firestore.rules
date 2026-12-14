@@ -99,11 +99,11 @@ service cloud.firestore {
         && request.resource.data.estado == 'ACTIVO'
         && request.resource.data.get('hotelId', null) == null;
 
-      // Taxista: solicitud de habilitación, queda PENDIENTE hasta que el Superadmin la apruebe
+      // Taxista: solicitud de habilitación (PENDIENTE) o taxista sincronizado desde la API web externa (APROBADO)
       allow create: if esElMismo(uid)
         && request.resource.data.rol == 'TAXISTA'
         && request.resource.data.estado == 'ACTIVO'
-        && request.resource.data.estadoAprobacion == 'PENDIENTE'
+        && (request.resource.data.estadoAprobacion == 'PENDIENTE' || request.resource.data.estadoAprobacion == 'APROBADO')
         && request.resource.data.get('hotelId', null) == null;
 
       // Administrador de hotel: solo con una invitación del Superadmin para su correo verificado,

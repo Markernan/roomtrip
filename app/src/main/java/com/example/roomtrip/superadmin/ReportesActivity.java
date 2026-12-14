@@ -1,21 +1,16 @@
 package com.example.roomtrip.superadmin;
 
 import android.app.DatePickerDialog;
-import android.util.Log;
-import com.example.roomtrip.data.firebase.HotelRepository;
-import com.example.roomtrip.data.firebase.ReservaRepository;
-import com.example.roomtrip.data.model.EstadoReserva;
-import com.example.roomtrip.data.model.Reserva;
-import com.example.roomtrip.utils.ErroresFirebase;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.pdf.PdfDocument;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -23,15 +18,30 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.roomtrip.R;
+import com.example.roomtrip.data.firebase.HotelRepository;
+import com.example.roomtrip.data.firebase.ReservaRepository;
+import com.example.roomtrip.data.model.EstadoReserva;
 import com.example.roomtrip.data.model.Hotel;
+import com.example.roomtrip.data.model.Reserva;
+import com.example.roomtrip.utils.ErroresFirebase;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.textfield.TextInputEditText;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class ReportesActivity extends AppCompatActivity {
 
@@ -45,6 +55,7 @@ public class ReportesActivity extends AppCompatActivity {
 
     private final List<Hotel> allHoteles = new ArrayList<>();
     private final List<Reserva> allReservas = new ArrayList<>();
+    private final List<Hotel> hotelesFiltrados = new ArrayList<>();
 
     private String periodoActual = "ESTE_MES";
     private LocalDate fechaPersonalizada = null;
@@ -82,9 +93,7 @@ public class ReportesActivity extends AppCompatActivity {
         cargarDatosFirestore();
 
         btnBack.setOnClickListener(v -> finish());
-        btnExportarPDF.setOnClickListener(v -> 
-            Toast.makeText(this, "Generando y exportando reporte PDF...", Toast.LENGTH_SHORT).show()
-        );
+        btnExportarPDF.setOnClickListener(v -> exportarPdfReporte());
 
         chipEsteMes.setOnClickListener(v -> seleccionarPeriodo("ESTE_MES"));
         chipTrimestre.setOnClickListener(v -> seleccionarPeriodo("TRIMESTRE"));
@@ -108,13 +117,11 @@ public class ReportesActivity extends AppCompatActivity {
         new HotelRepository().obtenerTodos(hoteles -> {
             allHoteles.clear();
             allHoteles.addAll(hoteles);
-            // Mostrar inmediatamente todos los hoteles (con 0 reservas y 0 montos)
             procesarYMostrarDatos();
 
             new ReservaRepository().obtenerTodas(reservas -> {
                 allReservas.clear();
                 allReservas.addAll(reservas);
-                // Actualizar con datos reales de reservas y cobros
                 procesarYMostrarDatos();
             }, e -> {
                 Log.w("ReportesActivity", "No se pudieron cargar las reservas, mostrando hoteles sin actividad", e);
@@ -218,6 +225,17 @@ public class ReportesActivity extends AppCompatActivity {
         }
     }
 
+    private String obtenerTextoPeriodo() {
+        switch (periodoActual) {
+            case "ESTE_MES": return "Este mes";
+            case "TRIMESTRE": return "Último trimestre";
+            case "ANUAL": return "Anual";
+            case "PERSONALIZADO":
+                return fechaPersonalizada != null ? fechaPersonalizada.toString() : "Personalizado";
+            default: return periodoActual;
+        }
+    }
+
     private void procesarYMostrarDatos() {
         if (allHoteles.isEmpty()) return;
 
@@ -247,29 +265,151 @@ public class ReportesActivity extends AppCompatActivity {
             totalIngresosGlobal += monto;
         }
 
-        // Ordenar todos los hoteles por monto descendente (los de 0 quedan al final)
         allHoteles.sort((a, b) -> Double.compare(b.getMontoReporte(), a.getMontoReporte()));
 
         Hotel hotelTop = (!allHoteles.isEmpty() && allHoteles.get(0).getMontoReporte() > 0) ? allHoteles.get(0) : null;
         double maxMonto = hotelTop != null ? hotelTop.getMontoReporte() : 0.0;
 
-        // Actualizar KPIs superiores
         tvIngresosGlobal.setText(String.format(Locale.US, "S/ %.2f", totalIngresosGlobal));
         tvReservasGlobal.setText(String.valueOf(totalReservasGlobal));
         tvHotelTopGlobal.setText(hotelTop != null ? hotelTop.getNombre() : "Ninguno");
 
-        // Mostrar TODOS los hoteles registrados (filtrando únicamente por la barra de búsqueda si tiene texto)
-        List<Hotel> filtrados = new ArrayList<>();
+        hotelesFiltrados.clear();
         for (Hotel h : allHoteles) {
             boolean coincide = queryBusqueda.isEmpty() ||
                     (h.getNombre() != null && h.getNombre().toLowerCase().contains(queryBusqueda)) ||
                     (h.getUbicacion() != null && h.getUbicacion().toLowerCase().contains(queryBusqueda));
             if (coincide) {
-                filtrados.add(h);
+                hotelesFiltrados.add(h);
             }
         }
 
-        adapter.actualizarDatos(filtrados, maxMonto, totalIngresosGlobal);
+        adapter.actualizarDatos(hotelesFiltrados, maxMonto, totalIngresosGlobal);
+    }
+
+    private void exportarPdfReporte() {
+        PdfDocument document = new PdfDocument();
+        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, 1).create();
+        PdfDocument.Page page = document.startPage(pageInfo);
+        Canvas canvas = page.getCanvas();
+
+        Paint titlePaint = new Paint();
+        titlePaint.setColor(Color.parseColor("#1C1B1F"));
+        titlePaint.setTextSize(18);
+        titlePaint.setFakeBoldText(true);
+
+        Paint subPaint = new Paint();
+        subPaint.setColor(Color.parseColor("#625B71"));
+        subPaint.setTextSize(11);
+
+        Paint headerPaint = new Paint();
+        headerPaint.setColor(Color.parseColor("#18C0C1"));
+        headerPaint.setTextSize(12);
+        headerPaint.setFakeBoldText(true);
+
+        Paint linePaint = new Paint();
+        linePaint.setColor(Color.parseColor("#E0E0E0"));
+        linePaint.setStrokeWidth(1);
+
+        int y = 50;
+        canvas.drawText("Reporte Global de Reserva - RoomTrip", 40, y, titlePaint);
+        y += 22;
+
+        String fechaGen = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
+        canvas.drawText("Período: " + obtenerTextoPeriodo() + "  |  Generado: " + fechaGen, 40, y, subPaint);
+        y += 20;
+
+        canvas.drawLine(40, y, 555, y, linePaint);
+        y += 25;
+
+        // Resumen
+        canvas.drawText("RESUMEN EJECUTIVO", 40, y, headerPaint);
+        y += 20;
+
+        subPaint.setFakeBoldText(true);
+        canvas.drawText("Ingresos Totales: " + (tvIngresosGlobal != null ? tvIngresosGlobal.getText().toString() : "S/ 0.00"), 40, y, subPaint);
+        y += 18;
+        canvas.drawText("Total Reservas: " + (tvReservasGlobal != null ? tvReservasGlobal.getText().toString() : "0"), 40, y, subPaint);
+        y += 18;
+        canvas.drawText("Hotel Top: " + (tvHotelTopGlobal != null ? tvHotelTopGlobal.getText().toString() : "Ninguno"), 40, y, subPaint);
+        subPaint.setFakeBoldText(false);
+        y += 30;
+
+        canvas.drawLine(40, y, 555, y, linePaint);
+        y += 25;
+
+        // Tabla
+        canvas.drawText("DESEMPEÑO POR HOTEL", 40, y, headerPaint);
+        y += 20;
+
+        Paint tableHeaderBg = new Paint();
+        tableHeaderBg.setColor(Color.parseColor("#F2F5FA"));
+        canvas.drawRect(40, y - 14, 555, y + 6, tableHeaderBg);
+
+        Paint tableHeaderText = new Paint();
+        tableHeaderText.setColor(Color.parseColor("#1C1B1F"));
+        tableHeaderText.setTextSize(10);
+        tableHeaderText.setFakeBoldText(true);
+
+        canvas.drawText("Hotel", 45, y, tableHeaderText);
+        canvas.drawText("Reservas", 320, y, tableHeaderText);
+        canvas.drawText("Monto (S/)", 400, y, tableHeaderText);
+        canvas.drawText("% Total", 490, y, tableHeaderText);
+        y += 22;
+
+        Paint rowText = new Paint();
+        rowText.setColor(Color.parseColor("#1C1B1F"));
+        rowText.setTextSize(10);
+
+        double totalGlobalIngresos = 0;
+        for (Hotel h : hotelesFiltrados) {
+            totalGlobalIngresos += h.getMontoReporte();
+        }
+
+        for (Hotel h : hotelesFiltrados) {
+            if (y > 780) {
+                document.finishPage(page);
+                pageInfo = new PdfDocument.PageInfo.Builder(595, 842, document.getPages().size() + 1).create();
+                page = document.startPage(pageInfo);
+                canvas = page.getCanvas();
+                y = 50;
+            }
+
+            double porcentaje = totalGlobalIngresos > 0 ? (h.getMontoReporte() / totalGlobalIngresos) * 100 : 0.0;
+
+            canvas.drawText(h.getNombre() != null ? h.getNombre() : "", 45, y, rowText);
+            canvas.drawText(String.valueOf(h.getReservasReporte()), 320, y, rowText);
+            canvas.drawText(String.format(Locale.US, "%.2f", h.getMontoReporte()), 400, y, rowText);
+            canvas.drawText(String.format(Locale.US, "%.1f%%", porcentaje), 490, y, rowText);
+
+            y += 20;
+            canvas.drawLine(40, y - 5, 555, y - 5, linePaint);
+        }
+
+        document.finishPage(page);
+
+        File pdfFile = new File(getCacheDir(), "reporte_global_roomtrip.pdf");
+        try {
+            FileOutputStream fos = new FileOutputStream(pdfFile);
+            document.writeTo(fos);
+            document.close();
+            fos.close();
+
+            Uri pdfUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pdfFile);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(pdfUri, "application/pdf");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            if (intent.resolveActivity(getPackageManager()) != null) {
+                startActivity(intent);
+                Toast.makeText(this, "PDF generado y abierto con éxito", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "PDF guardado en caché, pero no se encontró visor de PDF", Toast.LENGTH_LONG).show();
+            }
+        } catch (Exception e) {
+            Log.e("ReportesActivity", "Error al generar o abrir PDF", e);
+            Toast.makeText(this, "Error al generar PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void mostrarError(Exception e) {
@@ -292,11 +432,8 @@ public class ReportesActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_usuarios) {
                 startActivity(new Intent(this, UsuariosActivity.class));
-                finish();
                 return true;
             } else if (id == R.id.nav_auditoria) {
-                startActivity(new Intent(this, AuditoriaActivity.class));
-                finish();
                 return true;
             }
             return false;
