@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del botón primario. Sin el estado deshabilitado, backgroundTint fijaba el turquesa
+     siempre y un botón apagado se veía igual que uno encendido: se tocaba y no pasaba nada. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/tab_bg_gray" android:state_enabled="false" />
+    <item android:color="@color/turquesa" />
+</selector>
