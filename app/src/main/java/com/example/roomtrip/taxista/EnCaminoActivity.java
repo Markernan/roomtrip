@@ -49,6 +49,7 @@ public class EnCaminoActivity extends AppCompatActivity {
 
         // Configuración de la barra inferior de navegación
         NavegacionHelper.configurarBarra(this, "TRABAJO");
+        NavegacionHelper.bloquearRetrocesoEnServicio(this, R.string.toast_taxista_no_retroceder_en_curso);
 
         repositorio = new ServicioTaxiRepository();
         notificaciones = new TaxiNotificationHelper(this);

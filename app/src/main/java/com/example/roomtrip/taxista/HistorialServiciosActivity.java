@@ -33,10 +33,10 @@ public class HistorialServiciosActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         NavegacionHelper.configurarBarra(this, "PERFIL");
-        // "Trabajo" vuelve a la pantalla principal del taxista (no solo a Perfil)
+        // "Trabajo" vuelve al flujo principal del taxista (si hay servicio activo, SolicitadoActivity redirige a él)
         findViewById(R.id.navTrabajo).setOnClickListener(v -> {
             Intent intent = new Intent(this, SolicitadoActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         });

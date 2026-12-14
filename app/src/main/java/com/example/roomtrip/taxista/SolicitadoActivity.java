@@ -62,6 +62,8 @@ public class SolicitadoActivity extends AppCompatActivity {
 
     // Evita aceptar dos pedidos por tocar dos veces seguidas
     private boolean aceptando;
+    // Evita lanzar dos veces la pantalla del servicio activo al recuperar en onStart
+    private boolean redirigiendoAServicio;
 
     // Debe registrarse antes de que la Activity llegue a STARTED (por eso es un campo)
     private final ActivityResultLauncher<String> permisoNotificaciones =
@@ -98,17 +100,14 @@ public class SolicitadoActivity extends AppCompatActivity {
 
         // Crea un pedido de prueba en Firestore: aparece en la lista por el listener, como uno real
         binding.btnSimularPedido.setOnClickListener(v -> simularPedido());
-
-        // Si la app se cerró con un servicio en curso, se recupera desde Firestore
-        if (savedInstanceState == null) {
-            recuperarServicioEnCurso();
-        }
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         if (uid == null) return;
+        // Si hay un servicio en curso, se redirige de inmediato para no mostrar la lista de pedidos
+        recuperarServicioEnCurso();
         primeraCarga = true;
         registroPedidos = repositorio.escucharPedidosDisponibles(new ServicioTaxiRepository.ListenerPedidos() {
             @Override
@@ -188,8 +187,9 @@ public class SolicitadoActivity extends AppCompatActivity {
     }
 
     private void recuperarServicioEnCurso() {
+        if (redirigiendoAServicio || aceptando) return;
         repositorio.obtenerServicioEnCurso(uid, servicio -> {
-            if (servicio == null) return;
+            if (servicio == null || redirigiendoAServicio || isFinishing()) return;
             Toast.makeText(this, getString(R.string.toast_taxista_recuperando_servicio,
                     servicio.getEstado().getEtiqueta()), Toast.LENGTH_SHORT).show();
             notificaciones.mostrarServicioActivo(servicio);
@@ -246,7 +246,11 @@ public class SolicitadoActivity extends AppCompatActivity {
     }
 
     private void abrirPantallaDelServicio(ServicioTaxi servicio) {
-        startActivity(new Intent(this, TaxiNotificationHelper.activityParaEstado(servicio.getEstado())));
+        redirigiendoAServicio = true;
+        Intent intent = new Intent(this, TaxiNotificationHelper.activityParaEstado(servicio.getEstado()));
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     private void mostrarError(Exception e) {

@@ -121,7 +121,9 @@ public class EscaneoActivity extends AppCompatActivity {
             new SesionTaxistaManager(this).setDisponible(true);
             SincronizadorDisponibilidad.enviar(this, TaxistaApi.DISPONIBLE);
 
-            startActivity(new Intent(EscaneoActivity.this, FinalizadoActivity.class));
+            Intent intent = new Intent(EscaneoActivity.this, FinalizadoActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
             finish();
         }, e -> {
             Log.e(TAG, "No se pudo finalizar el servicio " + servicioId, e);

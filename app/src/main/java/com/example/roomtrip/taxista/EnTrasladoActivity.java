@@ -40,6 +40,7 @@ public class EnTrasladoActivity extends AppCompatActivity {
 
         // Configuración de la barra de navegación inferior
         NavegacionHelper.configurarBarra(this, "TRABAJO");
+        NavegacionHelper.bloquearRetrocesoEnServicio(this, R.string.toast_taxista_no_retroceder_en_curso);
 
         repositorio = new ServicioTaxiRepository();
         mapa = new MapaTaxista(this, R.id.mapa, repositorio);

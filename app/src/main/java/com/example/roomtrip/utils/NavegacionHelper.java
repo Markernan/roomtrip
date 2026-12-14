@@ -6,6 +6,10 @@ import android.content.res.ColorStateList;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 
@@ -59,5 +63,15 @@ public class NavegacionHelper {
                 }
             });
         }
+    }
+
+    /** Impide volver atrás mientras el taxista tiene un servicio activo (ASIGNADO / EN_CAMINO / EN_TRASLADO). */
+    public static void bloquearRetrocesoEnServicio(AppCompatActivity activity, @StringRes int mensajeResId) {
+        activity.getOnBackPressedDispatcher().addCallback(activity, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                Toast.makeText(activity, mensajeResId, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
