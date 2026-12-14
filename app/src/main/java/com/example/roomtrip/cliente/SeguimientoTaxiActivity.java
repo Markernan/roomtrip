@@ -41,6 +41,10 @@ public class SeguimientoTaxiActivity extends AppCompatActivity {
     // Nombre, vehículo y valoración que dio la API. Se guarda porque el servicio cambia cada ~10 s
     // (ubicación del taxista) y cada cambio vuelve a pintar la tarjeta
     private String textoTaxistaApi;
+    // La última consulta a la API falló: se reintenta al volver a la pantalla, no en cada cambio del
+    // servicio. Como la ubicación del taxista llega cada ~10 s, reintentar en cada una sería machacar
+    // la API durante todo el viaje (unos 120 intentos en un trayecto de 20 minutos)
+    private boolean falloLaApi;
     private boolean yaCalificado;
     private boolean calificando;
 
@@ -76,6 +80,10 @@ public class SeguimientoTaxiActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         if (servicioId == null) return;
+        if (falloLaApi) {        // al volver a la pantalla se le da otra oportunidad a la API
+            falloLaApi = false;
+            datosCargadosDe = null;
+        }
         registro = new ServicioTaxiRepository().escucharServicio(servicioId, servicio -> {
             if (servicio == null) {
                 Toast.makeText(this, R.string.cliente_taxi_no_encontrado, Toast.LENGTH_LONG).show();
@@ -148,9 +156,10 @@ public class SeguimientoTaxiActivity extends AppCompatActivity {
             binding.tvNombreTaxista.setText(textoTaxistaApi);
             binding.tvAvisoApi.setVisibility(View.GONE);
         }, e -> {
-            // La API puede estar dormida: se queda con el nombre de Firestore, se avisa y se reintenta al volver
+            // La API puede estar dormida: se queda con el nombre de Firestore, se avisa y se reintenta
+            // al volver a la pantalla. No se limpia datosCargadosDe, para no reintentar cada ~10 s
             Log.w(TAG, "No se pudieron cargar los datos del taxista", e);
-            datosCargadosDe = null;
+            falloLaApi = true;
             ApiException error = e instanceof ApiException ? (ApiException) e : ApiException.desdeFallo(e);
             binding.tvAvisoApi.setText(error.esNoDisponible() ? ApiException.MENSAJE_NO_DISPONIBLE
                     : getString(R.string.cliente_taxi_datos_error));
