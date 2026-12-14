@@ -54,6 +54,7 @@ import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.util.Collections;
@@ -274,7 +275,7 @@ public class LoginActivity extends AppCompatActivity {
                     Log.w(TAG, "No se pudo iniciar sesión con correo", e);
                     if (e instanceof FirebaseAuthInvalidUserException
                             || e instanceof FirebaseAuthInvalidCredentialsException) {
-                        intentarSincronizarTaxistaDesdeApi(correo, contrasena, e);
+                        intentarAltaDeTaxistaDelPortal(correo, contrasena, e);
                     } else {
                         mostrarCargando(false);
                         manejarErrorLoginCorreo(e);
@@ -282,106 +283,67 @@ public class LoginActivity extends AppCompatActivity {
                 });
     }
 
-    private void intentarSincronizarTaxistaDesdeApi(String correo, String contrasena, Exception errorOriginal) {
+    /**
+     * El inicio de sesión con correo falló. Si ese correo es el de un taxista habilitado en el portal
+     * web que todavia no tiene cuenta de Firebase, se le crea la cuenta y se le pide verificar el
+     * correo. Mientras no lo verifique no se crea ningún perfil en Firestore: así nadie puede reclamar
+     * la cuenta de otro taxista escribiendo su correo con una contraseña propia.
+     */
+    private void intentarAltaDeTaxistaDelPortal(String correo, String contrasena, Exception errorOriginal) {
         TaxiServicios.repositorio().buscarPorCorreo(correo,
                 taxista -> {
                     AccesoTaxista.Resultado resultado = AccesoTaxista.desdeTaxista(taxista);
-                    if (resultado != AccesoTaxista.Resultado.PERMITIDO) {
-                        mostrarCargando(false);
-                        if (resultado == AccesoTaxista.Resultado.PENDIENTE) {
-                            rechazar(R.string.login_solicitud_pendiente);
-                        } else if (resultado == AccesoTaxista.Resultado.RECHAZADO) {
-                            rechazar(R.string.login_solicitud_rechazada);
-                        } else {
-                            manejarErrorLoginCorreo(errorOriginal);
-                        }
+                    if (resultado == AccesoTaxista.Resultado.PERMITIDO) {
+                        crearCuentaDeTaxistaYPedirVerificacion(correo, contrasena, errorOriginal);
                         return;
                     }
-
-                    final String taxistaApiId = taxista.getId();
-                    final String nombreTaxista = taxista.nombreCompleto();
-                    final String placaTaxista = taxista.getPlaca();
-
-                    FirebaseAuth.getInstance().createUserWithEmailAndPassword(correo, contrasena)
-                            .addOnSuccessListener(resultadoAuth -> {
-                                FirebaseUser nuevoUser = resultadoAuth.getUser();
-                                if (nuevoUser == null) {
-                                    mostrarCargando(false);
-                                    manejarErrorLoginCorreo(errorOriginal);
-                                    return;
-                                }
-
-                                PerfilUsuario perfilTaxista = PerfilUsuario.nuevaSolicitudTaxista(nombreTaxista, correo);
-                                perfilTaxista.setRol(RolUsuario.TAXISTA);
-                                perfilTaxista.setEstado(EstadoCuenta.ACTIVO);
-                                perfilTaxista.setEstadoAprobacion(EstadoAprobacion.APROBADO);
-                                if (placaTaxista != null) {
-                                    perfilTaxista.setPlaca(placaTaxista);
-                                }
-
-                                usuarios.crear(nuevoUser.getUid(), perfilTaxista, ignorado -> {
-                                    RegistroEventos.registrar(RegistroEventos.INICIO_SESION, RolUsuario.TAXISTA, "Sincronización automática de taxista desde API web");
-                                    new SesionTaxistaManager(this).setIdTaxistaApi(taxistaApiId);
-                                    correoVerificacionEnviado = false;
-                                    validarPerfil(nuevoUser, true);
-                                }, eCrear -> {
-                                    Log.w(TAG, "No se pudo crear el perfil de Firestore para el taxista sincronizado", eCrear);
-                                    mostrarCargando(false);
-                                    manejarErrorLoginCorreo(errorOriginal);
-                                });
-                            })
-                            .addOnFailureListener(eAuth -> {
-                                Log.w(TAG, "No se pudo crear la cuenta de Firebase Auth para el taxista sincronizado", eAuth);
-                                if (eAuth instanceof com.google.firebase.auth.FirebaseAuthUserCollisionException) {
-                                    FirebaseAuth.getInstance().signInWithEmailAndPassword(correo, contrasena)
-                                            .addOnSuccessListener(resLogin -> {
-                                                FirebaseUser uExistente = resLogin.getUser();
-                                                if (uExistente != null) {
-                                                    usuarios.obtener(uExistente.getUid(), perfilExistente -> {
-                                                        if (perfilExistente == null) {
-                                                            PerfilUsuario perfilTaxista = PerfilUsuario.nuevaSolicitudTaxista(nombreTaxista, correo);
-                                                            perfilTaxista.setRol(RolUsuario.TAXISTA);
-                                                            perfilTaxista.setEstado(EstadoCuenta.ACTIVO);
-                                                            perfilTaxista.setEstadoAprobacion(EstadoAprobacion.APROBADO);
-                                                            if (placaTaxista != null) {
-                                                                perfilTaxista.setPlaca(placaTaxista);
-                                                            }
-                                                            usuarios.crear(uExistente.getUid(), perfilTaxista, ign -> {
-                                                                new SesionTaxistaManager(this).setIdTaxistaApi(taxistaApiId);
-                                                                validarPerfil(uExistente, true);
-                                                            }, errCrear -> {
-                                                                Log.w(TAG, "No se pudo crear perfil faltante en Firestore para usuario Auth existente", errCrear);
-                                                                mostrarCargando(false);
-                                                                manejarErrorLoginCorreo(errorOriginal);
-                                                            });
-                                                        } else {
-                                                            new SesionTaxistaManager(this).setIdTaxistaApi(taxistaApiId);
-                                                            validarPerfil(uExistente, true);
-                                                        }
-                                                    }, errObtener -> {
-                                                        mostrarCargando(false);
-                                                        manejarErrorLoginCorreo(errorOriginal);
-                                                    });
-                                                } else {
-                                                    mostrarCargando(false);
-                                                    manejarErrorLoginCorreo(errorOriginal);
-                                                }
-                                            })
-                                            .addOnFailureListener(eLoginExistente -> {
-                                                Log.w(TAG, "Falló signIn con credenciales existentes al sincronizar taxista", eLoginExistente);
-                                                mostrarCargando(false);
-                                                manejarErrorLoginCorreo(errorOriginal);
-                                            });
-                                } else {
-                                    mostrarCargando(false);
-                                    manejarErrorLoginCorreo(errorOriginal);
-                                }
-                            });
+                    mostrarCargando(false);
+                    if (resultado == AccesoTaxista.Resultado.PENDIENTE) {
+                        rechazar(R.string.login_solicitud_pendiente);
+                    } else if (resultado == AccesoTaxista.Resultado.RECHAZADO) {
+                        rechazar(R.string.login_solicitud_rechazada);
+                    } else {
+                        manejarErrorLoginCorreo(errorOriginal);
+                    }
                 },
                 errApi -> {
-                    Log.w(TAG, "Falló la consulta al intentar sincronizar taxista", errApi);
+                    Log.w(TAG, "Falló la consulta al portal al intentar dar de alta al taxista", errApi);
                     mostrarCargando(false);
                     manejarErrorLoginCorreo(errorOriginal);
+                });
+    }
+
+    /**
+     * Crea la cuenta de Firebase del taxista del portal y le pide verificar el correo. El perfil de
+     * Firestore lo crea {@link #consultarApiTaxistasAntesDeElegir} después de la verificación, y nace
+     * PENDIENTE: la app nunca escribe una aprobación (la del portal se consulta a la API en cada login
+     * y la de la app la decide el Superadmin).
+     */
+    private void crearCuentaDeTaxistaYPedirVerificacion(String correo, String contrasena,
+                                                        Exception errorOriginal) {
+        FirebaseAuth.getInstance().createUserWithEmailAndPassword(correo, contrasena)
+                .addOnSuccessListener(resultadoAuth -> {
+                    FirebaseUser nuevoUsuario = resultadoAuth.getUser();
+                    if (nuevoUsuario == null) {
+                        mostrarCargando(false);
+                        manejarErrorLoginCorreo(errorOriginal);
+                        return;
+                    }
+                    RegistroEventos.registrar(RegistroEventos.TAXISTA_SOLICITUD_HABILITACION, RolUsuario.TAXISTA,
+                            "Cuenta de Firebase creada para un taxista del portal web; falta verificar el correo");
+                    correoVerificacionEnviado = false;
+                    pedirVerificacionDeCorreo(nuevoUsuario, true);
+                })
+                .addOnFailureListener(eAuth -> {
+                    mostrarCargando(false);
+                    if (eAuth instanceof FirebaseAuthUserCollisionException) {
+                        // La cuenta ya existe, así que la contraseña escrita no es la suya
+                        binding.tilContrasena.setError(getString(R.string.login_error_credenciales));
+                        binding.etContrasenaLogin.requestFocus();
+                    } else {
+                        Log.w(TAG, "No se pudo crear la cuenta de Firebase del taxista del portal", eAuth);
+                        manejarErrorLoginCorreo(errorOriginal);
+                    }
                 });
     }
 
@@ -639,19 +601,19 @@ public class LoginActivity extends AppCompatActivity {
                     AccesoTaxista.Resultado resultado = AccesoTaxista.desdeTaxista(taxista);
                     if (resultado == AccesoTaxista.Resultado.PERMITIDO) {
                         final String taxistaApiId = taxista.getId();
-                        final String nombreTaxista = taxista.nombreCompleto();
                         final String placaTaxista = taxista.getPlaca();
 
-                        PerfilUsuario perfilTaxista = PerfilUsuario.nuevaSolicitudTaxista(nombreTaxista, correo);
-                        perfilTaxista.setRol(RolUsuario.TAXISTA);
-                        perfilTaxista.setEstado(EstadoCuenta.ACTIVO);
-                        perfilTaxista.setEstadoAprobacion(EstadoAprobacion.APROBADO);
+                        // Nace PENDIENTE: la app nunca escribe su propia aprobación (ver firestore.rules).
+                        // Entrar lo decide el portal con la API; aceptar pedidos, el Superadmin de la app
+                        PerfilUsuario perfilTaxista =
+                                PerfilUsuario.nuevaSolicitudTaxista(taxista.nombreCompleto(), correo);
                         if (placaTaxista != null) {
                             perfilTaxista.setPlaca(placaTaxista);
                         }
 
                         usuarios.crear(usuario.getUid(), perfilTaxista, ignorado -> {
-                            RegistroEventos.registrar(RegistroEventos.INICIO_SESION, RolUsuario.TAXISTA, "Sincronización automática de taxista desde API web (invocación Auth)");
+                            RegistroEventos.registrar(RegistroEventos.TAXISTA_SOLICITUD_HABILITACION, RolUsuario.TAXISTA,
+                                    "Perfil de taxista creado desde el padrón del portal web");
                             new SesionTaxistaManager(this).setIdTaxistaApi(taxistaApiId);
                             entrarSegunRol(usuario, perfilTaxista, true);
                         }, eCrear -> {
